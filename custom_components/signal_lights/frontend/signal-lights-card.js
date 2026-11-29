@@ -448,6 +448,185 @@ class SignalLightsCardEditor extends HTMLElement {
 
 customElements.define('signal-lights-card-editor', SignalLightsCardEditor);
 
+/* ── Confirm dialog ─────────────────────────────────────────────────────── */
+/*
+ * One dialog for every action that loses data. Same design as the confirm
+ * dialog of the other integrations by the same owner (Home Keeper, Library,
+ * Pawsistant). The rule: a destructive action asks first, through this
+ * dialog. There is no undo and no two-tap button.
+ *
+ * The card has no translation layer: all text is English. The dialog text
+ * lives in _CONFIRM_TEXT so that a translation layer has one place to start.
+ *
+ * The scrim goes on document.body, so `position: fixed` uses the viewport and
+ * not the shadow root. The tokens below are set on the scrim from the theme
+ * variables of Home Assistant.
+ */
+const _CONFIRM_TEXT = {
+  cancel: 'Cancel',
+  removeLight: {
+    title: (name) => `Remove light ${name}?`,
+    body: 'Signal Lights stops control of this light. The light stays in Home Assistant. This cannot be undone.',
+    confirmLabel: 'Remove light',
+  },
+  removeSignal: {
+    title: (name) => `Remove signal ${name}?`,
+    body: 'The trigger, template and lights of this signal are lost. This cannot be undone.',
+    confirmLabel: 'Remove signal',
+  },
+};
+
+const _CONFIRM_STYLE_ID = 'sl-confirm-style';
+const _CONFIRM_CSS = `
+.sl-confirm-scrim {
+  --sl-confirm-dim: rgba(0, 0, 0, 0.4);
+  --sl-confirm-shadow: rgba(0, 0, 0, 0.24);
+  --sl-confirm-surface: var(--ha-card-background, var(--card-background-color, #fff));
+  --sl-confirm-ink: var(--primary-text-color, #000);
+  --sl-confirm-ink-soft: var(--secondary-text-color, #666);
+  --sl-confirm-danger: var(--error-color, #db4437);
+  --sl-confirm-on-danger: var(--text-primary-color, #fff);
+  --sl-confirm-line: var(--divider-color, #ccc);
+  --sl-confirm-radius: 28px;
+  --sl-confirm-pad: 24px;
+  --sl-confirm-edge: 32px;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sl-confirm-dim);
+}
+.sl-confirm-modal {
+  box-sizing: border-box;
+  min-width: 280px;
+  max-width: min(400px, calc(100vw - var(--sl-confirm-edge)));
+  padding: var(--sl-confirm-pad);
+  border-radius: var(--sl-confirm-radius);
+  background: var(--sl-confirm-surface);
+  box-shadow: 0 8px 32px var(--sl-confirm-shadow);
+  font-family: var(--paper-font-body1_-_font-family, inherit);
+}
+.sl-confirm-title {
+  margin: 0 0 16px;
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--sl-confirm-ink);
+  overflow-wrap: anywhere;
+}
+.sl-confirm-body {
+  margin: 0 0 24px;
+  color: var(--sl-confirm-ink-soft);
+  overflow-wrap: anywhere;
+}
+.sl-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.sl-confirm-btn {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  background: transparent;
+  color: var(--sl-confirm-ink);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.sl-confirm-btn:focus-visible {
+  outline: 2px solid var(--sl-confirm-ink);
+  outline-offset: 2px;
+}
+.sl-confirm-btn-danger {
+  background: var(--sl-confirm-danger);
+  color: var(--sl-confirm-on-danger);
+}
+`;
+
+/**
+ * Show the dialog. Cancel holds the keyboard. Escape and a tap outside cancel.
+ * Tab stays inside. Returns { close } to take the dialog down.
+ */
+function _mountConfirm({ title, body, confirmLabel }, { onCancel, onConfirm }) {
+  if (!document.getElementById(_CONFIRM_STYLE_ID)) {
+    const style = document.createElement('style');
+    style.id = _CONFIRM_STYLE_ID;
+    style.textContent = _CONFIRM_CSS;
+    document.head.appendChild(style);
+  }
+  const scrim = document.createElement('div');
+  scrim.className = 'sl-confirm-scrim';
+
+  const modal = document.createElement('div');
+  modal.className = 'sl-confirm-modal';
+  modal.setAttribute('role', 'alertdialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-labelledby', 'sl-confirm-title');
+  modal.setAttribute('aria-describedby', 'sl-confirm-body');
+
+  const h2 = document.createElement('h2');
+  h2.id = 'sl-confirm-title';
+  h2.className = 'sl-confirm-title';
+  h2.textContent = title;
+
+  const para = document.createElement('p');
+  para.id = 'sl-confirm-body';
+  para.className = 'sl-confirm-body';
+  para.textContent = body;
+
+  const row = document.createElement('div');
+  row.className = 'sl-confirm-actions';
+
+  const cancel = document.createElement('button');
+  cancel.type = 'button';
+  cancel.className = 'sl-confirm-btn sl-confirm-cancel';
+  cancel.textContent = _CONFIRM_TEXT.cancel;
+  cancel.addEventListener('click', () => onCancel());
+
+  const confirm = document.createElement('button');
+  confirm.type = 'button';
+  confirm.className = 'sl-confirm-btn sl-confirm-btn-danger sl-confirm-ok';
+  confirm.textContent = confirmLabel;
+  confirm.addEventListener('click', () => onConfirm());
+
+  row.append(cancel, confirm);
+  modal.append(h2, para, row);
+  scrim.appendChild(modal);
+  scrim.addEventListener('click', (e) => {
+    if (e.target === scrim) onCancel();
+  });
+
+  const buttons = [cancel, confirm];
+  const onKey = (e) => {
+    if (e.key === 'Escape') {
+      e.stopImmediatePropagation();
+      onCancel();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    e.preventDefault();
+    const at = buttons.indexOf(document.activeElement);
+    const step = e.shiftKey ? -1 : 1;
+    const next = at < 0 ? (e.shiftKey ? buttons.length - 1 : 0) : at + step;
+    buttons[(next + buttons.length) % buttons.length].focus();
+  };
+  document.addEventListener('keydown', onKey, true);
+  document.body.appendChild(scrim);
+
+  let open = true;
+  const close = () => {
+    if (!open) return;
+    open = false;
+    document.removeEventListener('keydown', onKey, true);
+    scrim.remove();
+  };
+  cancel.focus(); // the safe choice for a destructive dialog
+  return { close };
+}
+
 /* ── Main card element ──────────────────────────────────────────────────── */
 class SignalLightsCard extends HTMLElement {
   constructor() {
@@ -462,7 +641,7 @@ class SignalLightsCard extends HTMLElement {
     this._showAddSignal = false;
     this._showAddLight = false;
     this._addSignalMode = 'entity_equals';
-    this._confirmDelete = null; // { type: 'signal'|'light', name: string }
+    this._confirm = null;       // handle of the open confirm dialog (or null)
     this._editingSignal = null; // name of signal being edited (or null)
     this._editSignalMode = 'entity_equals'; // trigger_mode for the edit form
     this._timers = [];
@@ -519,6 +698,8 @@ class SignalLightsCard extends HTMLElement {
   }
 
   disconnectedCallback() {
+    if (this._confirm) this._confirm.close();
+    this._confirm = null;
     for (const id of this._timers) clearTimeout(id);
     this._timers = [];
     if (this._wsUnsub) {
@@ -661,6 +842,32 @@ class SignalLightsCard extends HTMLElement {
     }
   }
 
+  /**
+   * Ask before an action that loses data. Show the dialog, and run `action`
+   * only when the user taps the confirm button. `findOpener` returns the ✕
+   * button that gets the focus back when the dialog closes. A data push can
+   * draw the button again, so the card looks it up when the dialog closes.
+   */
+  _confirmDestructive(text, name, findOpener, action) {
+    if (this._confirm) this._confirm.close();
+    const done = () => {
+      if (this._confirm) this._confirm.close();
+      this._confirm = null;
+      const opener = findOpener();
+      if (opener) opener.focus();
+    };
+    this._confirm = _mountConfirm(
+      { title: text.title(name), body: text.body, confirmLabel: text.confirmLabel },
+      {
+        onCancel: done,
+        onConfirm: () => {
+          done();
+          action();
+        },
+      },
+    );
+  }
+
   _showError(msg) {
     const toast = this.shadowRoot.getElementById('sl-error-toast');
     if (!toast) return;
@@ -800,20 +1007,12 @@ class SignalLightsCard extends HTMLElement {
     container.querySelectorAll('.btn-remove').forEach(btn => {
       btn.addEventListener('click', (e) => {
         const entityId = e.currentTarget.dataset.entity;
-        if (this._confirmDelete && this._confirmDelete.type === 'light' && this._confirmDelete.name === entityId) {
-          this._callService('signal_lights', 'remove_light', { entity_id: entityId, ...this._entryIdData() }).then(() => {
-            this._confirmDelete = null;
-          }).catch(err => this._showError(`Failed: ${err.message || err}`));
-        } else {
-          this._confirmDelete = { type: 'light', name: entityId };
-          e.currentTarget.textContent = '⚠️';
-          e.currentTarget.title = 'Click again to confirm removal';
-          this._setTimeout(() => {
-            this._confirmDelete = null;
-            e.currentTarget.textContent = '✕';
-            e.currentTarget.title = 'Remove light';
-          }, 3000);
-        }
+        const findOpener = () => [...this.shadowRoot.querySelectorAll('.light-row .btn-remove')]
+          .find(b => b.dataset.entity === entityId);
+        this._confirmDestructive(_CONFIRM_TEXT.removeLight, entityId, findOpener, () => {
+          this._callService('signal_lights', 'remove_light', { entity_id: entityId, ...this._entryIdData() })
+            .catch(err => this._showError(`Failed: ${err.message || err}`));
+        });
       });
     });
   }
@@ -943,21 +1142,13 @@ class SignalLightsCard extends HTMLElement {
     container.querySelectorAll('.btn-remove').forEach(btn => {
       btn.addEventListener('click', (e) => {
         const name = e.currentTarget.dataset.name;
-        if (this._confirmDelete && this._confirmDelete.type === 'signal' && this._confirmDelete.name === name) {
-          this._callService('signal_lights', 'remove_signal', { name, ...this._entryIdData() }).then(() => {
-            this._confirmDelete = null;
-            this._editingSignal = null;
-          }).catch(err => this._showError(`Failed: ${err.message || err}`));
-        } else {
-          this._confirmDelete = { type: 'signal', name };
-          e.currentTarget.textContent = '⚠️';
-          e.currentTarget.title = 'Click again to confirm';
-          this._setTimeout(() => {
-            this._confirmDelete = null;
-            e.currentTarget.textContent = '✕';
-            e.currentTarget.title = 'Remove signal';
-          }, 3000);
-        }
+        const findOpener = () => [...this.shadowRoot.querySelectorAll('.signal-row .btn-remove')]
+          .find(b => b.dataset.name === name);
+        this._confirmDestructive(_CONFIRM_TEXT.removeSignal, name, findOpener, () => {
+          this._callService('signal_lights', 'remove_signal', { name, ...this._entryIdData() })
+            .then(() => { this._editingSignal = null; })
+            .catch(err => this._showError(`Failed: ${err.message || err}`));
+        });
       });
     });
   }

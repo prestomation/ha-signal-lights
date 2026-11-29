@@ -53,6 +53,19 @@ tests/
 - **Per-light filtering** — signals can target specific lights
 - **Sort order tie-breaking** — deterministic when priorities match
 
+## Destructive Actions in the Card
+
+- Every action that loses data asks first, through one confirm dialog
+  (`_confirmDestructive` in `signal-lights-card.js`). There is no undo and no
+  two-tap button.
+- The dialog has role `alertdialog` and `aria-describedby`. Cancel has the
+  focus. Tab stays inside. Escape and a tap outside cancel. The title names the
+  item. The confirm button has an action word ("Remove signal").
+- `tests/frontend/destructive-scan.test.js` fails when a remove, delete,
+  discard or clear service is called outside the dialog. An exception needs an
+  `ALLOW` entry with a reason.
+- Reversible buttons (Dismiss signal) and Cancel on an unsaved form ask nothing.
+
 ## Changelog Conventions
 
 CHANGELOG.md is written for end users, never for developers:
