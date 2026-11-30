@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "minor_version": 1,
+  "key": "core.config_entries",
+  "data": {
+    "entries": [
+      {
+        "entry_id": "01JSIGNALLIGHTS0E2ESEED001",
+        "version": 1,
+        "minor_version": 1,
+        "domain": "signal_lights",
+        "title": "Signal Lights",
+        "data": {
+          "name": "Signal Lights"
+        },
+        "options": {
+          "cycle_interval_seconds": 0
+        },
+        "pref_disable_new_entities": false,
+        "pref_disable_polling": false,
+        "source": "user",
+        "unique_id": "signal_lights_instance",
+        "disabled_by": null
+      }
+    ]
+  }
+}

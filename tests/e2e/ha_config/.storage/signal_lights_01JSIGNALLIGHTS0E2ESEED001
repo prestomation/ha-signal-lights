@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "minor_version": 1,
+  "key": "signal_lights_01JSIGNALLIGHTS0E2ESEED001",
+  "data": {
+    "lights": [
+      {
+        "entity_id": "light.bed_light",
+        "brightness": 200
+      },
+      {
+        "entity_id": "light.ceiling_lights",
+        "brightness": 255
+      }
+    ],
+    "signals": [
+      {
+        "name": "Front door open",
+        "sort_order": 0,
+        "color": [
+          255,
+          0,
+          0
+        ],
+        "trigger_type": "condition",
+        "trigger_mode": "entity_on",
+        "trigger_config": {
+          "entity_id": "input_boolean.front_door"
+        },
+        "template": "{{ is_state('input_boolean.front_door', 'on') }}",
+        "duration": 0,
+        "light_filter": []
+      },
+      {
+        "name": "Package arrived",
+        "sort_order": 1,
+        "color": [
+          0,
+          0,
+          255
+        ],
+        "trigger_type": "event",
+        "trigger_mode": "entity_on",
+        "trigger_config": {
+          "entity_id": "input_boolean.package"
+        },
+        "template": "{{ is_state('input_boolean.package', 'on') }}",
+        "duration": 60,
+        "light_filter": []
+      },
+      {
+        "name": "Low battery",
+        "sort_order": 2,
+        "color": [
+          255,
+          165,
+          0
+        ],
+        "trigger_type": "condition",
+        "trigger_mode": "numeric_threshold",
+        "trigger_config": {
+          "entity_id": "input_number.battery",
+          "threshold": 20,
+          "direction": "below"
+        },
+        "template": "{{ states('input_number.battery') | float(0) < 20 }}",
+        "duration": 0,
+        "light_filter": []
+      },
+      {
+        "name": "Washer done",
+        "sort_order": 3,
+        "color": [
+          0,
+          255,
+          0
+        ],
+        "trigger_type": "event",
+        "trigger_mode": "template",
+        "trigger_config": {
+          "template": "{{ false }}"
+        },
+        "template": "{{ false }}",
+        "duration": 30,
+        "light_filter": []
+      }
+    ],
+    "notifications": {
+      "enabled": false,
+      "targets": []
+    }
+  }
+}

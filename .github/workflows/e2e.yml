@@ -1,0 +1,57 @@
+name: E2E (browser)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# A job that needs more asks for it in its own permissions block.
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tests/e2e/package-lock.json
+
+      - name: Install the e2e dependencies
+        run: npm ci --prefix tests/e2e
+
+      - name: Install Playwright Chromium
+        working-directory: tests/e2e
+        run: npx playwright install --with-deps chromium
+
+      # Seeds the Home Assistant config of tests/e2e/ha_config, starts Home Assistant in
+      # Docker with the integration mounted, and waits until it answers.
+      - name: Start Home Assistant
+        run: bash scripts/e2e-up.sh
+
+      - name: Run the Playwright tests
+        run: bash scripts/test-e2e.sh
+
+      - name: Upload the Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            tests/e2e/playwright-report/
+            tests/e2e/test-results/
+          retention-days: 7
+
+      - name: Dump the Home Assistant log on failure
+        if: failure()
+        run: bash scripts/e2e-compose.sh logs --no-color homeassistant
+
+      - name: Stop Home Assistant
+        if: always()
+        run: bash scripts/e2e-compose.sh down -v
