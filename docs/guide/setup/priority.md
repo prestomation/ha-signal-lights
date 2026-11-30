@@ -23,13 +23,13 @@ wins. The light shows its color at the brightness of the light. If no signal app
 light turns off.
 
 A signal with a light filter applies only to the lights in the filter. A signal with an
-empty filter applies to all lights. Two lights can show different colors at the same time.
+empty filter applies to all lights. Each light has its own winner, so the lights can show different colors.
 
 ## Cycling
 
-If cycling is on and 2 or more signals are active, the lights show each active signal in
-turn, in priority order. Each signal shows for the cycle interval. The default is 3
-seconds. If the shown signal does not apply to a light, that light shows its own winner.
+If cycling is on and 2 or more signals are active, the lights show the active signals one
+after the other, in priority order. Each signal shows for the cycle interval. The default is
+3 seconds. If the shown signal does not apply to a light, that light shows its own winner.
 
 To set the interval:
 

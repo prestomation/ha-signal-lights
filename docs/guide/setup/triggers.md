@@ -21,12 +21,12 @@ For the first 3 modes, Signal Lights builds the template. You do not write it.
 
 ## Rules for the values
 
-- An entity ID uses lower case letters, digits and underscores, in the form `domain.name`.
+- An entity ID uses lower case letters, digits and the `_` sign, in the form `domain.name`.
 - A state must not hold a quote, a brace or a slash.
 - For a threshold, the state of the entity is read as a number. A state that is not a number
   counts as 0.
 - Only an admin user can save a template trigger or change the template of a signal that
-  uses one. A call with no user, such as an automation, is allowed.
+  uses one, but a call from an automation has no user and passes.
 
 A template result is true if it is a number that is not 0. It is also true if it is the text
 `true`, `on`, `yes` or `1` in any case.
@@ -35,8 +35,8 @@ A template result is true if it is a number that is not 0. It is also true if it
 
 - If a template does not parse, Signal Lights skips the signal and writes an error to the
   log.
-- If a template fails while it runs, a condition signal turns off. An event signal does not
-  change. Signal Lights writes a warning to the log.
+- If a template fails while it runs, a condition signal turns off and an event signal does
+  not change. Signal Lights writes a warning to the log.
 - If an entity does not exist when you save the signal, Signal Lights writes a warning. The
   signal is saved.
 

@@ -30,5 +30,5 @@ time that the light shows a signal.
 ## Remove a light
 
 In the card, select **✕** on the row of the light and confirm. You can also use the options
-flow or the service `signal_lights.remove_light`. Signal Lights does not control the light
-after it is removed.
+flow or the service `signal_lights.remove_light`. After the removal, Signal Lights does not
+control the light.

@@ -27,6 +27,6 @@ message `clear_notification` to each target.
 - In the options flow, choose **Configure notifications**.
 - Call the service `signal_lights.configure_notifications`.
 
-A target has the form `notify.<name>`, for example `notify.mobile_app_phone`. A setup has at
+A target has the form `notify.<name>`, such as `notify.mobile_app_phone`, and a setup has at
 most 10 targets. The service call fails if a target does not match the form. If stored data
 holds such a target, Signal Lights skips it and writes a warning to the log.

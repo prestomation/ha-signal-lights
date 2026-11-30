@@ -30,7 +30,7 @@ active, the lights turn off.
 
 - A signal has a name, a color and a trigger. The trigger is an entity state, an entity that
   is on, a number limit or a template.
-- An event signal shows for a set time. A condition signal shows while its condition is true.
+- An event signal shows for a set time, and a condition signal shows while its condition is true.
 - The position in the list sets the priority. Drag a signal to reorder the list.
 - A signal can apply to all lights or only to some lights.
 - If many signals are active, the lights can cycle through them.

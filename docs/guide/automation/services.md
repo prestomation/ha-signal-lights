@@ -55,7 +55,8 @@ The optional fields of `add_signal` and `update_signal` are `trigger_mode`, `tri
 
 A service that fails raises an error with a message. These are the main causes:
 
-- The signal name is empty, has more than 100 characters, or is not found. `dismiss_signal` also fails if the signal is not active.
+- The signal name is empty, too long or not found. `dismiss_signal` also fails if the signal
+  is not active.
 - A signal with the same name exists.
 - The trigger config is not valid, or the template does not parse.
 - A limit is reached: 50 signals, 20 lights or 10 notify targets.

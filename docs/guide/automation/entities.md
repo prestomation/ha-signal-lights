@@ -10,7 +10,7 @@ Each setup creates 3 sensors and 1 binary sensor.
 | Entity | State |
 |---|---|
 | Active Signal | The name of the signal on display, or `none`. |
-| Active Color | The hex color of that signal, for example `#ff0000`. The value is `#000000` if none is active. |
+| Active Color | The hex color of that signal, such as `#ff0000`. The value is `#000000` if none is active. |
 | Queue Depth | The number of active signals. |
 | Active (binary sensor) | On when any signal is active. |
 

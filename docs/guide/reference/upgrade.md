@@ -18,9 +18,9 @@ Your lights, signals and notification settings stay. Signal Lights stores them i
 
 ## Changes that you can notice
 
-- **Version 1.3.1.** Event signals do not become active while Home Assistant starts. They
-  become active only for a change that occurs while Home Assistant runs.
-- **Version 1.2.0.** Cycling shows each active signal in turn. The default time is 3 seconds.
+- **Version 1.3.1.** Event signals become active only for a change that occurs after Home
+  Assistant has started.
+- **Version 1.2.0.** Cycling shows each active signal after the other, 3 seconds for each by default.
   Set the interval to 0 to stop cycling. Notifications list all active signals.
 - **Older setups.** The position in the list sets the priority. A numeric priority field
   that an older setup has is ignored and removed when the data loads.

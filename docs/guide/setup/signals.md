@@ -19,7 +19,7 @@ active signal with the highest priority sets the color of the lights.
 | Duration | The seconds that an event signal stays active. |
 | Light filter | The lights that the signal applies to. An empty list means all lights. |
 
-A setup has at most 50 signals. A new signal goes to the end of the list, so it has the
+A setup has at most 50 signals, and a new signal goes to the end of the list with the
 lowest priority. See [Priority, cycling and dismiss](priority.md).
 
 ## Event signals
