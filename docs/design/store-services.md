@@ -66,7 +66,9 @@ user, as from an automation.
 
 `signal_lights/config` returns the snapshot of each setup, or of the setup in `entry_id`.
 `signal_lights/subscribe` returns the same snapshot and sends the full list again after each
-coordinator update. Both commands are admin-only. A snapshot holds the signals, the lights and the notifications. It also holds the state of
+coordinator update. Both commands are admin-only.
+
+A snapshot holds the signals, the lights and the notifications. It also holds the state of
 the setup: the active signal and color, the names of the active signals, the queue depth,
 the template errors by signal, the cycle interval and the cycle index.
 
