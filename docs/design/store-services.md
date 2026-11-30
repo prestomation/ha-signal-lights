@@ -59,8 +59,8 @@ A signal change checks the trigger config, builds the template if it is missing 
 the Jinja2 syntax. It then reloads the coordinator. An added signal must have a name that is
 new. A light can belong to 1 setup only.
 
-The template trigger mode needs an admin user. The check does not apply to a call with no
-user, as from an automation.
+The template trigger mode needs an admin user, unless the call has no user, as from an
+automation.
 
 ### Websocket commands
 
@@ -68,9 +68,9 @@ user, as from an automation.
 `signal_lights/subscribe` returns the same snapshot and sends the full list again after each
 coordinator update. Both commands are admin-only.
 
-A snapshot holds the signals, the lights and the notifications. It also holds the state of
-the setup: the active signal and color, the names of the active signals, the queue depth,
-the template errors by signal, the cycle interval and the cycle index.
+A snapshot holds the signals, the lights and the notifications. It also holds the
+active signal with its color, the names of the active signals, the queue depth, the template
+errors by signal and the cycle settings.
 
 ## Trade-offs
 

@@ -70,7 +70,7 @@ counts the active signals.
 
 ## Trade-offs
 
-- **Plain lists, no lock.** The coordinator calls the engine from the event loop, so a
+- **Plain lists without a lock.** The coordinator calls the engine from the event loop, so a
   thread must not call it.
 - **A cache of the sorted list.** Each change drops the cache. The list is short, so the
   sort is cheap.

@@ -47,8 +47,8 @@ case, or a number that is not 0.
 ### Armed events
 
 At start the coordinator listens for `homeassistant_started` and arms event signals only
-after it. If Home Assistant runs already, as for an added setup or a reload, the coordinator
-arms them at once. Condition signals do not use the flag.
+after it, or at once if Home Assistant runs already, as for an added setup or a reload.
+Condition signals never wait for the flag, because they show the current state.
 
 ### Flush
 
