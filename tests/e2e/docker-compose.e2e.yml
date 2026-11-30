@@ -1,0 +1,13 @@
+# The browser tests add this file to tests/integration/docker-compose.yml:
+#
+#   docker compose -p sl-e2e -f tests/integration/docker-compose.yml \
+#     -f tests/e2e/docker-compose.e2e.yml up -d
+#
+# The browser tests use their own Home Assistant config (tests/e2e/ha_config) with the
+# frontend, demo lights and a dashboard that holds the card. The Docker tier keeps
+# tests/integration/ha_config.
+services:
+  homeassistant:
+    volumes:
+      - ../e2e/ha_config:/config
+      - ../../custom_components:/config/custom_components:ro
