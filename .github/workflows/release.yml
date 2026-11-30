@@ -7,11 +7,19 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# A job that needs more asks for it in its own permissions block.
+permissions:
+  contents: read
+
 jobs:
   release:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    outputs:
+      release: ${{ steps.check.outputs.release }}
+      prerelease: ${{ steps.check.outputs.prerelease }}
+      version: ${{ steps.check.outputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -105,3 +113,19 @@ jobs:
           draft: false
           prerelease: ${{ steps.check.outputs.prerelease == 'true' }}
           files: signal_lights.zip
+
+  # Publish the docs site after a stable release. Chained with `needs:` and not
+  # with an `on: release` listener: the release above is created with the default
+  # GITHUB_TOKEN, and an event from that token never starts a new workflow run. A
+  # beta does not publish docs, so the site always shows the latest stable release.
+  deploy-docs:
+    needs: release
+    if: >-
+      github.event_name != 'pull_request' &&
+      needs.release.outputs.release == 'true' &&
+      needs.release.outputs.prerelease == 'false'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/docs-deploy.yml
+    with:
+      ref: "v${{ needs.release.outputs.version }}"
