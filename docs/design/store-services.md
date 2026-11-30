@@ -33,9 +33,9 @@ it for the card.
 ### Store
 
 The file is `.storage/signal_lights_<entry_id>`. It holds `lights`, `signals` and
-`notifications`. A light has an `entity_id` and a `brightness`. A signal has a name, a
-`sort_order`, a color, a trigger type, a trigger mode, a trigger config, a template, a
-duration and a light filter.
+`notifications`. A light has an `entity_id` and a `brightness`. The fields of a signal
+are `name`, `sort_order`, `color`, `trigger_type`, `trigger_mode`, `trigger_config`,
+`template`, `duration` and `light_filter`.
 
 `load` gives a default to each missing field and drops the old `priority` field. If a
 signal has no template and its mode is not `template`, `load` builds the template again
@@ -59,16 +59,16 @@ A signal change checks the trigger config, builds the template if it is missing 
 the Jinja2 syntax. It then reloads the coordinator. An added signal must have a name that is
 new. A light can belong to 1 setup only.
 
-The template trigger mode needs an admin user. A call with no user, as from an automation,
-passes the check.
+The template trigger mode needs an admin user. The check does not apply to a call with no
+user, as from an automation.
 
 ### Websocket commands
 
 `signal_lights/config` returns the snapshot of each setup, or of the setup in `entry_id`.
 `signal_lights/subscribe` returns the same snapshot and sends the full list again after each
-coordinator update. Both commands are admin-only. A snapshot has the signals, the lights, the
-notifications and the state: the active signal, the color, the names, the depth, the errors
-by signal, the cycle interval and the cycle index.
+coordinator update. Both commands are admin-only. A snapshot holds the signals, the lights and the notifications. It also holds the state of
+the setup: the active signal and color, the names of the active signals, the queue depth,
+the template errors by signal, the cycle interval and the cycle index.
 
 ## Trade-offs
 

@@ -59,8 +59,8 @@ signal has none. `deactivate_signal` and `dismiss_signal` remove a signal at onc
 `cleanup_expired` removes the event signals whose time is over.
 
 `should_activate_from_template` says if a true template result activates a signal. A
-condition signal always activates. An event signal activates only when the coordinator has
-armed events.
+condition signal always activates, but an event signal activates only when the coordinator
+has armed events.
 
 ### Evaluation
 
@@ -70,8 +70,8 @@ counts the active signals.
 
 ## Trade-offs
 
-- **No lock.** The engine holds plain lists and the coordinator calls it from the event loop.
-  A thread must not call it.
+- **Plain lists, no lock.** The coordinator calls the engine from the event loop, so a
+  thread must not call it.
 - **A cache of the sorted list.** Each change drops the cache. The list is short, so the
   sort is cheap.
 

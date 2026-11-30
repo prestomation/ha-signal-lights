@@ -25,7 +25,7 @@ notifications on a dashboard.
 ## Non-goals
 
 - A translation layer. All text in the card is English.
-- A build step. The file ships as it is.
+- A build step. The file is used as it is.
 
 ## Design
 
@@ -47,9 +47,9 @@ The editor also calls `set_cycle_interval` when the user changes the cycle optio
 ### Sections
 
 The card has 3 sections: lights, signals and notifications. Each section has a form for the
-add action. A signal row has a color swatch, the trigger text and buttons. An event signal
-that is not active has a trigger button. An active signal has a dismiss button. Each row has
-edit and remove buttons. A drag handle reorders the signals and calls `reorder_signals`.
+add action. A signal row shows a color swatch and the trigger text. It has edit and remove
+buttons, a trigger button for an event signal that is not active, and a dismiss button for an
+active signal. A drag handle reorders the signals and calls `reorder_signals`.
 
 ### Data
 
