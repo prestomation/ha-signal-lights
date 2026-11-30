@@ -19,6 +19,8 @@ When its result changes, Signal Lights updates the signal.
 
 For the first 3 modes, Signal Lights builds the template. You do not write it.
 
+![The form to add an event signal with a numeric trigger](../../images/add-signal-numeric.png)
+
 ## Rules for the values
 
 - An entity ID uses lower case letters, digits and the `_` sign, in the form `domain.name`.

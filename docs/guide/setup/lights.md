@@ -17,6 +17,8 @@ Use one of these ways:
 - In the options flow, choose **Add a light**.
 - Call the service `signal_lights.add_light`.
 
+![The form to add a light, with Kitchen Lights and a brightness of 120](../../images/add-light-form.png)
+
 The brightness is a number from 1 to 255. The default is 255. Signal Lights uses it each
 time that the light shows a signal.
 

@@ -79,6 +79,10 @@ bash scripts/test-e2e.sh              # run the tests
 bash scripts/e2e-compose.sh down -v   # stop it
 ```
 
+The guide images are made by `tests/e2e/screenshots.capture.ts`. Run them with
+`bash ci/capture-docs.sh /tmp/shots`. The docs build runs the same script. Do not commit
+the images. See `.amazonq/rules/dev-docs.md`.
+
 The integration tests and the browser tests both use port 8123. Stop one stack before you
 start the other. If a Chromium is installed already, set `CHROMIUM_EXEC` to its path.
 

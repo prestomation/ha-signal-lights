@@ -22,6 +22,8 @@ active signal with the highest priority sets the color of the lights.
 A setup has at most 50 signals, and a new signal goes to the end of the list with the
 lowest priority. See [Priority, cycling and dismiss](priority.md).
 
+![The form to add a signal that uses an entity trigger](../../images/add-signal-entity.png)
+
 ## Event signals
 
 An event signal becomes active when its trigger changes to true. It stays active for its

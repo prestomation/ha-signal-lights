@@ -16,6 +16,8 @@ To change the order:
 - In the options flow, choose **Reorder signals**. The options flow needs 2 or more signals.
 - Call the service `signal_lights.reorder_signals` with the list of names.
 
+![The card with 2 active signals, and Front door open first](../../images/card-active-signals.png)
+
 ## The winner for each light
 
 Signal Lights finds the active signals that apply to a light. The first one in the list

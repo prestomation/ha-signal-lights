@@ -11,6 +11,8 @@ notifications. Add it from the card picker. See [Installation](../start/installa
 Only an admin user can use the card. For another user, the card shows an error text and no
 data.
 
+![The card with 2 lights, 4 signals and no active signal](../../images/card-overview.png)
+
 ## Status
 
 The top of the card shows the active signal. If 2 or more signals are active, it shows the
@@ -32,10 +34,13 @@ the trigger.
 - Select the trigger button on an event signal that is not active to start it.
 - Select the dismiss button on an active signal to turn it off.
 - Select the pencil button to change a signal. Select **Save** to keep the change.
+  The form has the same fields as the form to add a signal.
 - Select **✕** to remove a signal. The card asks you to confirm before it removes a signal.
 - Select **+** to add a signal.
 
 See [Signals](../setup/signals.md) and [Triggers](../setup/triggers.md).
+
+![The form to change the signal Low battery](../../images/edit-signal-form.png)
 
 ## Notifications section
 
@@ -52,6 +57,8 @@ Open the card editor to set these options:
 | Setup | The setup to show. The editor shows this option when many setups exist. |
 | Cycle between signals | Turns cycling on or off. |
 | Dwell time | The seconds for each signal in cycling, from 1 to 300. |
+
+![The card editor in the dashboard editor, with cycling on](../../images/card-editor.png)
 
 In YAML, the options are `title`, `config_entry_id` and `cycle_interval_seconds`:
 
