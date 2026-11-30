@@ -1,0 +1,6 @@
+title: Signal Lights e2e
+views:
+  - title: Signals
+    path: signals
+    cards:
+      - type: custom:signal-lights-card
