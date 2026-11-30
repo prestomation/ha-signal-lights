@@ -90,5 +90,7 @@ test.describe('a user who is not an admin', () => {
     const card = page.locator('signal-lights-card');
     await expect(card.locator('.error-text')).toHaveText('Admin access required to use this card.');
     await expect(card.locator('.signal-row')).toHaveCount(0);
+    // None of the buttons that change data are there.
+    await expect(card.locator('#sl-add-light-btn, #sl-add-signal-btn, .btn-trigger, .btn-edit, .btn-remove')).toHaveCount(0);
   });
 });

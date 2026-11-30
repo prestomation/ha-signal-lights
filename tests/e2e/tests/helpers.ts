@@ -32,6 +32,8 @@ export async function openCard(page: Page): Promise<Locator> {
   await expect(card).toBeVisible();
   // The card shows "Connecting..." until the first snapshot arrives.
   await expect(card.getByText('Connecting...')).toHaveCount(0);
+  // The first snapshot is drawn when the rows are there. A spec starts from the seed.
+  await expect(card.locator('.signal-row')).toHaveCount(4);
   return card;
 }
 
@@ -64,6 +66,8 @@ export async function resetSetup(): Promise<void> {
   for (const s of (await snapshot()).active_signal_names) {
     await callService('signal_lights', 'dismiss_signal', { name: s });
   }
+  // A condition signal can become active again, so wait until the setup is quiet.
+  await expect.poll(async () => (await snapshot()).active_signal_names, { timeout: 10_000 }).toEqual([]);
 }
 
 /** Choose an entity in a real `ha-entity-picker` by its friendly name. */
@@ -103,7 +107,7 @@ export async function expectLight(entityId: string, state: 'on' | 'off', rgb?: n
     .poll(async () => {
       const s = await getState(entityId);
       return s ? { state: s.state, rgb: s.state === 'on' ? s.attributes.rgb_color : undefined } : null;
-    }, { timeout: 15_000 })
+    }, { timeout: 15_000, intervals: [250, 500] })
     .toEqual(rgb ? { state, rgb } : expect.objectContaining({ state }));
 }
 
