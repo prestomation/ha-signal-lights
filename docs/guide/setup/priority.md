@@ -29,8 +29,9 @@ empty filter applies to all lights. Each light has its own winner, so the lights
 
 If cycling is on and 2 or more signals are active, the lights show the active signals one
 after the other, in priority order. Each signal shows for the cycle interval, which is 3
-seconds by default. If the shown signal does not apply to a light, that light shows its own
-winner.
+seconds by default.
+
+A light that the shown signal does not apply to keeps its own winner.
 
 To set the interval:
 
