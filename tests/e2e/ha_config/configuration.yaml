@@ -1,0 +1,49 @@
+homeassistant:
+  name: Test Home
+  unit_system: imperial
+  time_zone: America/New_York
+  latitude: 40.7128
+  longitude: -74.0060
+  elevation: 10
+
+api:
+
+# The card needs the frontend. This config has no default_config, so it adds the
+# parts that the frontend probes at load.
+frontend:
+recorder:
+
+# Demo lights (light.bed_light, light.ceiling_lights, light.kitchen_lights and others)
+# that the signals can control.
+demo:
+
+# Helpers that the seeded signals read. The specs change them to fire a signal.
+input_boolean:
+  front_door:
+    name: Front door
+  package:
+    name: Package
+
+input_number:
+  battery:
+    name: Battery
+    min: 0
+    max: 100
+    initial: 80
+
+# A dashboard in YAML mode that holds the card (signal-lights-e2e.yaml). The main
+# dashboard stays as onboarding makes it.
+lovelace:
+  mode: storage
+  dashboards:
+    signal-lights-e2e:
+      mode: yaml
+      title: Signals
+      icon: mdi:traffic-light
+      show_in_sidebar: true
+      filename: signal-lights-e2e.yaml
+
+logger:
+  default: info
+  logs:
+    custom_components.signal_lights: debug
