@@ -16,72 +16,50 @@
 [![Validate][validate-shield]][validate]
 [![Tests][tests-shield]][tests]
 [![HA Version][ha-version-shield]][ha-version]
+[![Docs][docs-shield]][docs]
 
-A Home Assistant custom integration that manages a **priority queue of colored light signals**. Register physical light entities as notification outputs, define signals with colors and priorities, and the engine automatically pushes the highest-priority active signal's color to your lights.
+Signal Lights is a Home Assistant integration that keeps a priority list of colored light
+signals. You register lights and define signals with a color and a trigger. Signal Lights
+sets the color of the active signal with the highest priority on your lights. If no signal is
+active, the lights turn off.
 
-## How It Works
+> 📖 **Full documentation** is at **<https://prestomation.github.io/ha-signal-lights/>**.
+> The site is generated from `docs/`.
 
-1. **Register lights** — Add existing HA light entities as signal outputs, each with a configurable brightness.
-2. **Define signals** — Create signals with a name, color, and trigger:
-   - **Event signals**: Fire when a template becomes truthy, show for a set duration, then expire.
-   - **Condition signals**: Stay active as long as a template evaluates to true.
-3. **Engine evaluates** — The highest-priority active signal wins and its color is pushed to your lights. When it expires or is dismissed, the next one takes over. When nothing is active, lights turn off.
+## Features at a glance
 
-## Installation
+- A signal has a name, a color and a trigger. The trigger is an entity state, an entity that
+  is on, a number limit or a template.
+- An event signal shows for a set time. A condition signal shows while its condition is true.
+- The position in the list sets the priority. Drag a signal to reorder the list.
+- A signal can apply to all lights or only to some lights.
+- If many signals are active, the lights can cycle through them.
+- Signal Lights can send a persistent notification and mobile notifications.
+- The dashboard card sets up lights, signals and notifications. The options flow does the
+  same work.
+- Every action is a `signal_lights.*` service. Sensors show the active signal.
 
-### HACS (Recommended)
+## Install
 
-Signal Lights is in the [HACS](https://hacs.xyz/) default list:
+Signal Lights is in the [HACS](https://hacs.xyz/) default list.
 
-1. In HACS, search for "Signal Lights", or
+1. In HACS, search for **Signal Lights**, or
    [open it in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=prestomation&repository=ha-signal-lights&category=integration).
 2. Download Signal Lights and restart Home Assistant.
-3. Go to Settings → Devices & Services → Add Integration → Signal Lights
+3. Go to **Settings**, **Devices & services**, **Add integration**, **Signal Lights**.
 
-### Manual
+To install by hand, copy `custom_components/signal_lights/` to the `config/custom_components/`
+folder and restart Home Assistant. The
+[installation page](https://prestomation.github.io/ha-signal-lights/docs/guide/installation)
+has the card steps.
 
-1. Copy `custom_components/signal_lights/` to your HA `config/custom_components/` directory
-2. Restart Home Assistant
-3. Add the integration via Settings → Devices & Services
+## Example
 
-## Configuration
+This condition signal turns the lights red while the front door is open:
 
-### Lovelace Card (Recommended)
-
-After installation, the custom **Signal Lights Card** is automatically registered. Add it to your dashboard:
-
-1. Edit your dashboard → Add Card → Search "Signal Lights"
-2. The card provides full configuration UI:
-   - **Lights section**: Add/remove lights with brightness sliders
-   - **Signals section**: Add/remove signals, drag-to-reorder priorities, trigger/dismiss
-   - **Notifications section**: Enable/disable persistent notifications and mobile app targets
-
-### Options Flow
-
-You can also configure via Settings → Devices & Services → Signal Lights → Configure:
-
-- ➕ Add a light / ➕ Add a signal
-- ➖ Remove a light / ➖ Remove a signal
-- ⬆️ Reorder signals
-- 🔔 Configure notifications
-
-### Trigger Modes
-
-When adding a signal, choose a trigger mode:
-
-| Mode | Description | Example |
-|------|-------------|---------|
-| **Entity equals state** | Matches when an entity has a specific state | `binary_sensor.front_door` = `on` |
-| **Entity is on** | Matches when a binary entity is on | `binary_sensor.motion_detector` is on |
-| **Numeric above/below** | Matches when a sensor value crosses a threshold | `sensor.battery_level` < `20` |
-| **Template (advanced)** | Raw Jinja2 template for complex conditions | `{{ states('sensor.x') \| int > 5 }}` |
-
-### Signal Examples
-
-#### Condition signal: "Front door open"
 ```yaml
 name: Front Door Open
-color: [255, 0, 0]  # red
+color: [255, 0, 0]
 trigger_type: condition
 trigger_mode: entity_equals
 trigger_config:
@@ -89,74 +67,18 @@ trigger_config:
   state: "on"
 ```
 
-#### Event signal: "Person A arrives home"
-```yaml
-name: Person A Home
-color: [255, 0, 255]  # magenta
-trigger_type: event
-trigger_mode: entity_equals
-trigger_config:
-  entity_id: person.a
-  state: "home"
-duration: 60  # show for 60 seconds
-```
+## Learn more
 
-#### Condition signal: "Low battery alert"
-```yaml
-name: Low Battery
-color: [255, 165, 0]  # orange
-trigger_type: condition
-trigger_mode: numeric_threshold
-trigger_config:
-  entity_id: sensor.device_battery
-  threshold: 20
-  direction: below
-```
-
-## Notifications
-
-Signal Lights can send persistent notifications when signals are active:
-
-- **HA Sidebar**: Uses `persistent_notification.create` with a stable tag (updates in place)
-- **Mobile apps**: Sends to configured notify targets (e.g., `notify.mobile_app_phone`)
-- **Auto-clear**: When all signals clear, notifications are dismissed automatically
-
-Configure via the Lovelace card or the options flow.
-
-## Entities
-
-| Entity | Description |
-|--------|-------------|
-| `sensor.signal_lights_active_signal` | Name of the current winning signal (or "none") |
-| `sensor.signal_lights_active_color` | Hex color of the current signal |
-| `sensor.signal_lights_queue_depth` | Number of currently active signals |
-| `binary_sensor.signal_lights_active` | On when any signal is active |
-
-## Services
-
-| Service | Description |
-|---------|-------------|
-| `signal_lights.trigger_signal` | Manually fire an event signal by name |
-| `signal_lights.dismiss_signal` | Dismiss an active signal |
-| `signal_lights.refresh` | Force re-evaluation of all signals |
-| `signal_lights.add_light` | Register a light entity as a signal output |
-| `signal_lights.remove_light` | Unregister a light entity |
-| `signal_lights.add_signal` | Add a signal definition (supports trigger modes) |
-| `signal_lights.remove_signal` | Remove a signal definition by name |
-| `signal_lights.reorder_signals` | Reorder signals by providing a name list |
-| `signal_lights.configure_notifications` | Enable/disable notifications and set targets |
-
-## How Priority Works
-
-- Signals are ordered by position (first = highest priority)
-- Priority is set by drag-to-reorder in the card or via the reorder service
-- The highest-priority active signal wins per light
-- Signals can optionally be filtered to specific lights
-- When no signals are active, lights turn off
+- [Overview](https://prestomation.github.io/ha-signal-lights/docs/guide/overview)
+- [Signals](https://prestomation.github.io/ha-signal-lights/docs/guide/signals) and
+  [triggers](https://prestomation.github.io/ha-signal-lights/docs/guide/triggers)
+- [Services](https://prestomation.github.io/ha-signal-lights/docs/guide/services)
+- [Release notes](CHANGELOG.md)
+- [Contributing](CONTRIBUTING.md)
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
 
 [integration-usage-shield]: https://img.shields.io/badge/dynamic/json?color=41BDF5&logo=home-assistant&label=integration%20usage&suffix=%20installs&cacheSeconds=15600&url=https%3A%2F%2Fanalytics.home-assistant.io%2Fcustom_integrations.json&query=%24.signal_lights.total&style=for-the-badge
 [integration-usage]: https://analytics.home-assistant.io/custom_integrations.json
@@ -183,3 +105,5 @@ MIT — see [LICENSE](LICENSE).
 [ha-version]: https://www.home-assistant.io/
 [kofi-shield]: https://img.shields.io/badge/Ko--fi-donate-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white
 [kofi]: https://ko-fi.com/prestomation
+[docs-shield]: https://img.shields.io/badge/docs-website-03a9f4.svg?style=for-the-badge
+[docs]: https://prestomation.github.io/ha-signal-lights/
