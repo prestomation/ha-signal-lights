@@ -29,7 +29,7 @@ empty filter applies to all lights. Two lights can show different colors at the 
 
 If cycling is on and 2 or more signals are active, the lights show each active signal in
 turn, in priority order. Each signal shows for the cycle interval. The default is 3
-seconds. A light that the shown signal does not apply to shows its own winner.
+seconds. If the shown signal does not apply to a light, that light shows its own winner.
 
 To set the interval:
 

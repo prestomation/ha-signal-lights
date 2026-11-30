@@ -37,9 +37,8 @@ changes to false. The duration has no effect.
 
 ## At start
 
-Home Assistant sets many entities when it starts. Event signals wait until Home Assistant has
-started. They become active only for a change that occurs after that. Condition signals do
-not wait.
+Home Assistant sets many entities when it starts. Event signals become active only for a
+change that occurs after Home Assistant has started, and condition signals do not wait.
 
 ## Add, change and remove a signal
 

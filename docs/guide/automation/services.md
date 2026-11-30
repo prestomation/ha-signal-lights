@@ -17,8 +17,8 @@ Signal Lights has no events of its own. To react to a change, use the
 
 | Service | Fields | Result |
 |---|---|---|
-| `signal_lights.trigger_signal` | `name` | Makes the signal active. It is meant for event signals. |
-| `signal_lights.dismiss_signal` | `name` | Turns off an active signal. It fails if the signal is not active. |
+| `signal_lights.trigger_signal` | `name` | Makes the signal active. It is meant for event signals. A signal that is active stays active, with no error. |
+| `signal_lights.dismiss_signal` | `name` | Turns off an active signal. It fails if the signal is not found or is not active. |
 | `signal_lights.refresh` | none | Sends the current state to the lights and updates the entities. |
 | `signal_lights.add_signal` | `name`, `color`, `trigger_type`, and the optional fields below | Adds a signal at the end of the list. |
 | `signal_lights.update_signal` | `name`, and the fields to change | Changes only the fields that you give. |
@@ -55,12 +55,13 @@ The optional fields of `add_signal` and `update_signal` are `trigger_mode`, `tri
 
 A service that fails raises an error with a message. These are the main causes:
 
-- The signal name is empty, has more than 100 characters, or is not found.
+- The signal name is empty, has more than 100 characters, or is not found. `dismiss_signal` also fails if the signal is not active.
 - A signal with the same name exists.
 - The trigger config is not valid, or the template does not parse.
 - A limit is reached: 50 signals, 20 lights or 10 notify targets.
+- A notify target does not have the form `notify.<name>`.
 - A light is in another setup.
-- A user that is not an admin saves a template trigger.
+- A user that is not an admin saves a template trigger, or changes the template of a signal that uses one.
 - No setup matches, or many setups exist and `config_entry_id` is missing.
 
 ## Example

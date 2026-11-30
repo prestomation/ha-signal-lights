@@ -25,11 +25,11 @@ For the first 3 modes, Signal Lights builds the template. You do not write it.
 - A state must not hold a quote, a brace or a slash.
 - For a threshold, the state of the entity is read as a number. A state that is not a number
   counts as 0.
-- Only an admin user can save a template trigger. A call with no user, such as an
-  automation, is allowed.
+- Only an admin user can save a template trigger or change the template of a signal that
+  uses one. A call with no user, such as an automation, is allowed.
 
-A template result is true if it is `true`, `on`, `yes` or `1` in any case, or a number
-that is not 0.
+A template result is true if it is a number that is not 0. It is also true if it is the text
+`true`, `on`, `yes` or `1` in any case.
 
 ## Errors
 
