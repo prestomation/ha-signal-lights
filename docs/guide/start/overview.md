@@ -26,5 +26,5 @@ the highest priority on the lights that you register.
 3. The signal that is first in the list wins. The light shows its color.
 4. If no signal is active, the light turns off.
 
-An event signal turns off when its duration ends. A condition signal turns off when its
+An event signal turns off when its duration ends, and a condition signal turns off when its
 condition is false. You can also dismiss an active signal by hand.

@@ -1,6 +1,6 @@
 ---
 title: Coordinator
-summary: How the coordinator tracks templates, pushes colors to lights, cycles signals and sends notifications.
+summary: How the coordinator connects the engine to templates, lights and notifications.
 implements:
   - custom_components/signal_lights/coordinator.py
   - custom_components/signal_lights/sensor.py
@@ -11,17 +11,18 @@ source_hash: 41fca2c845bd
 
 # Coordinator
 
-`SignalLightsCoordinator` connects the engine to Home Assistant. It reads the store, tracks
-the templates, calls the `light` services and sends the notifications.
+`SignalLightsCoordinator` connects the engine to Home Assistant. The signals come from the
+store and the template results come from Home Assistant. The coordinator sets the colors of
+the lights through the `light` services and sends the notifications.
 
 ## Goals
 
-- **G1. Event driven.** Home Assistant calls the coordinator when a template result changes.
-  The coordinator does not poll the state machine.
+- **G1. Event driven.** Home Assistant calls the coordinator when a template result changes,
+  so the coordinator does not poll the state machine.
 - **G2. One push at a time.** A lock makes each flush of lights, notifications and data run
   alone.
-- **G3. Expiry without a change.** An event signal ends with no state change. A poll every 30
-  seconds catches it.
+- **G3. Expiry without a change.** The end of an event signal is not a state change, so a poll
+  every 30 seconds finds it.
 - **G4. One bad signal does not stop the others.** A template that does not parse is skipped
   and its error is reported.
 
@@ -36,18 +37,18 @@ the templates, calls the `light` services and sends the notifications.
 ### Template tracking
 
 `async_setup` loads the engine from the store and starts `async_track_template_result` for the
-template of each signal. A result that is an error turns a condition signal off. A true
-result activates the signal through `should_activate_from_template`. A false result turns a
-condition signal off. Each callback ends with a flush.
+template of each signal. A true result activates the signal through
+`should_activate_from_template`. For a condition signal, a false result or an error result
+turns the signal off. Each callback ends with a flush.
 
 A result is true if it is a true boolean, one of the strings `true`, `on`, `yes` or `1` in any
 case, or a number that is not 0.
 
 ### Armed events
 
-At start the coordinator listens for `homeassistant_started`. Until then it does not arm
-event signals. If Home Assistant runs already, as for an added setup or a reload, it arms
-at once. Condition signals do not need the flag.
+At start the coordinator listens for `homeassistant_started` and arms event signals only
+after it. If Home Assistant runs already, as for an added setup or a reload, the coordinator
+arms them at once. Condition signals do not use the flag.
 
 ### Flush
 
