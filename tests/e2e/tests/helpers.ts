@@ -22,6 +22,7 @@ export interface Snapshot {
 
 export async function snapshot(): Promise<Snapshot> {
   const entries = await signalLights<Snapshot[]>('config');
+  if (!entries || entries.length === 0) throw new Error('signal_lights/config returned no entries');
   return entries[0];
 }
 

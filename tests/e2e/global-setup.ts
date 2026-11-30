@@ -129,6 +129,27 @@ async function waitForSignalLights(token: string, timeoutMs = 120_000): Promise<
   throw new Error(`Signal Lights did not load: ${last}`);
 }
 
+/**
+ * Wait until Home Assistant has finished to start. Event signals wait for that point
+ * (they do not fire while Home Assistant starts), so a spec that runs sooner can miss one.
+ */
+async function waitForRunning(token: string, timeoutMs = 120_000): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  let last = '';
+  while (Date.now() < deadline) {
+    const ws = await haWs(token);
+    try {
+      const config = await ws.call<{ state: string }>({ type: 'get_config' });
+      if (config.state === 'RUNNING') return;
+      last = config.state;
+    } finally {
+      ws.close();
+    }
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+  throw new Error(`Home Assistant is not running: ${last}`);
+}
+
 function storageState(tokens: Tokens): object {
   const hassTokens = {
     access_token: tokens.access_token,
@@ -158,6 +179,7 @@ export default async function globalSetup(): Promise<void> {
   const admin = await onboardAdmin();
   await ensureUser(admin.access_token);
   await waitForSignalLights(admin.access_token);
+  await waitForRunning(admin.access_token);
   const user = await login(USER.username, USER.password);
   mkdirSync(AUTH_DIR, { recursive: true });
   writeFileSync(resolve(AUTH_DIR, 'state.json'), JSON.stringify(storageState(admin), null, 2));

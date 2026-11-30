@@ -37,7 +37,15 @@ export async function haWs(token: string): Promise<HaWs> {
     call<T>(msg: Record<string, unknown>): Promise<T> {
       const id = next++;
       return new Promise<T>((ok, fail) => {
-        pending.set(id, { resolve: ok as (v: unknown) => void, reject: fail });
+        // A dropped answer must fail the call and not hang the run.
+        const timer = setTimeout(() => {
+          pending.delete(id);
+          fail(new Error(`no answer to ${String(msg.type)} within 20 s`));
+        }, 20_000);
+        pending.set(id, {
+          resolve: (v) => { clearTimeout(timer); ok(v as T); },
+          reject: (e) => { clearTimeout(timer); fail(e); },
+        });
         ws.send(JSON.stringify({ id, ...msg }));
       });
     },

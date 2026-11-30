@@ -60,10 +60,10 @@
         "trigger_mode": "numeric_threshold",
         "trigger_config": {
           "entity_id": "input_number.battery",
-          "threshold": 20.0,
+          "threshold": 20,
           "direction": "below"
         },
-        "template": "{{ states('input_number.battery') | float(0) < 20.0 }}",
+        "template": "{{ states('input_number.battery') | float(0) < 20 }}",
         "duration": 0,
         "light_filter": []
       },
