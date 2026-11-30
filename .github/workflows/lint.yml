@@ -46,6 +46,8 @@ jobs:
     # in styles/STE. The run covers only the added lines (`filter_mode: added`), so it
     # gates new prose and does not fail on text that already exists.
     runs-on: ubuntu-latest
+    # The reporter posts review comments, so the job needs a pull request.
+    if: github.event_name == 'pull_request'
     permissions:
       contents: read
       pull-requests: write

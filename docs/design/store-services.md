@@ -59,8 +59,8 @@ A signal change checks the trigger config, builds the template if it is missing 
 the Jinja2 syntax. It then reloads the coordinator. An added signal must have a name that is
 new. A light can belong to 1 setup only.
 
-The template trigger mode needs an admin user, unless the call has no user, as from an
-automation.
+Only an admin user can use the template trigger mode. A call from an automation has no
+user, so the check does not stop it.
 
 ### Websocket commands
 
