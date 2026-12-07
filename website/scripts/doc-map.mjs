@@ -14,6 +14,18 @@ import {posix} from 'node:path';
 // stay off the site and a listed page cannot silently vanish.
 export const USER_SECTIONS = [
   {slug: 'overview', title: 'Overview', group: 'start'},
+  {slug: 'installation', title: 'Installation', group: 'start'},
+  {slug: 'lights', title: 'Lights', group: 'setup'},
+  {slug: 'signals', title: 'Signals', group: 'setup'},
+  {slug: 'triggers', title: 'Triggers', group: 'setup'},
+  {slug: 'priority', title: 'Priority, cycling and dismiss', group: 'setup'},
+  {slug: 'card', title: 'The card', group: 'views'},
+  {slug: 'options-flow', title: 'Options flow', group: 'views'},
+  {slug: 'notifications', title: 'Notifications', group: 'views'},
+  {slug: 'services', title: 'Services and events', group: 'automation'},
+  {slug: 'entities', title: 'Entities', group: 'automation'},
+  {slug: 'settings', title: 'Setups and settings', group: 'reference'},
+  {slug: 'upgrade', title: 'Upgrade', group: 'reference'},
 ];
 
 // Sidebar categories for the User Guide, in order. Each USER_SECTIONS entry names
@@ -21,6 +33,10 @@ export const USER_SECTIONS = [
 // the directory and the sidebar category.
 export const GUIDE_GROUPS = [
   {dir: 'start', label: 'Start'},
+  {dir: 'setup', label: 'Set up'},
+  {dir: 'views', label: 'Card and options'},
+  {dir: 'automation', label: 'Automate'},
+  {dir: 'reference', label: 'Reference'},
 ];
 
 // Where a User Guide page is authored, relative to the repository root.
