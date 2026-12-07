@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+- Removing a light or a signal in the card now asks first, in a dialog that
+  names the item. Before, the two-step ✕ button could remove a signal after one
+  tap, or ignore a tap, and a removed signal had to be typed again.
+
 ## [1.3.2] - 2026-11-02
 
 ### Fixed
