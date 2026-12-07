@@ -1,3 +1,8 @@
+---
+title: Ideas
+summary: Work that is not built, kept out of the design docs.
+---
+
 # Ideas & Future Features
 
 ## Completed in v1.1.0
@@ -11,7 +16,8 @@
 ## v2 Features
 
 ### Signal Cycling
-When multiple condition signals share the same sort_order, cycle between them every N seconds instead of picking one statically. Configurable cycle interval per position.
+When multiple condition signals share the same sort_order, cycle between them every N
+seconds instead of picking one statically. Configurable cycle interval per position.
 
 ### Transition Effects
 Brief flash or pulse when a new higher-priority signal activates:

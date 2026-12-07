@@ -40,3 +40,39 @@ jobs:
 
       - name: Run hassfest
         uses: "home-assistant/actions/hassfest@master"
+
+  vale:
+    # User-facing prose is linted for AI-tell phrasing and for the ASD-STE100 rules
+    # in styles/STE. The run covers only the added lines (`filter_mode: added`), so it
+    # gates new prose and does not fail on text that already exists.
+    runs-on: ubuntu-latest
+    # The reporter posts review comments, so the job needs a pull request.
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: vale-cli/vale-action@518a9136acc6e6668ce7c00d367051e0941e87ff # v3.0.0
+        with:
+          fail_on_error: true
+          fail_level: any
+          reporter: github-pr-review
+          filter_mode: added
+
+  docs-audit:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The drift report names the commits since a doc last changed, and
+          # --base compares each design doc's goals with the base branch.
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install PyYAML
+      - name: Check the docs (drift, coverage, length, history, links)
+        run: python3 ci/docs.py check --base origin/${{ github.base_ref || 'main' }}

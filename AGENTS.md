@@ -1,3 +1,8 @@
+---
+title: Agent guide
+summary: The hard gates for every change to Signal Lights, and the rules files and design docs by topic.
+---
+
 # AGENTS.md — Signal Lights
 
 ## What This Is
@@ -5,6 +10,16 @@
 A Home Assistant custom integration that manages a priority queue of colored
 light signals. Register physical HA light entities as outputs, define signals
 with colors and priorities, and the engine pushes the winning color to lights.
+
+## Where the rules are
+
+| Topic | File |
+|---|---|
+| Writing style (ASD-STE100) and glossary | [writing-style.md](.amazonq/rules/writing-style.md) |
+| Dev docs, design docs, `ci/docs.py` | [dev-docs.md](.amazonq/rules/dev-docs.md) |
+| How each subsystem works | [docs/design/](docs/design/architecture.md) |
+| The docs site | [website/README.md](website/README.md) |
+| Ideas that are not built | [IDEAS.md](IDEAS.md) |
 
 ## Repo Structure
 
@@ -24,6 +39,14 @@ custom_components/signal_lights/
 ├── diagnostics.py       # HACS diagnostics support
 ├── strings.json         # UI strings
 └── translations/en.json # English translations
+
+docs/
+├── design/                           # Design docs: goals, design, trade-offs
+└── guide/                            # The user guide. The website renders it.
+
+website/                              # Docusaurus docs site (see website/README.md)
+ci/docs.py                            # Docs CLI and the docs-audit gate
+.vale.ini, styles/                    # Prose lint rules (ASD-STE100 and AI tells)
 
 scripts/
 ├── check_ha_log.py                   # Log gate for the HA container log (stdlib only)
@@ -52,6 +75,34 @@ tests/
 - **30s fallback polling** — catches expired event signals
 - **Per-light filtering** — signals can target specific lights
 - **Sort order tie-breaking** — deterministic when priorities match
+
+## Hard Gates
+
+### Writing
+
+- **All English text follows ASD-STE100.** This includes docs, strings, comments, PR text and
+  chat replies. Read [writing-style.md](.amazonq/rules/writing-style.md) before you write
+  prose. The `vale` job in `lint.yml` checks the lines that a PR adds.
+
+### Docs
+
+- **A new user feature is documented in `docs/guide/` in the same change.** `README.md`
+  stays a short overview that links to the docs site.
+- **Edit the sources, never the generated trees** `website/docs/guide/` and
+  `website/developer/`.
+- **A new guide page needs an entry in `website/scripts/doc-map.mjs`.** The site build
+  fails on a page with no entry.
+- **Before you change code, run `python3 ci/docs.py for <path>`.** It prints the design docs
+  and goals for the file.
+- **On design-doc drift, check the goals.** If the change works against a goal, stop and ask
+  the user. Else make the doc describe the code as it is now and run
+  `python3 ci/docs.py stamp <id>`.
+- **Each new source file under `custom_components/signal_lights/` goes in 1 design doc's
+  `implements`.** Unbuilt work goes in `IDEAS.md`.
+- **Caps**: design 150 lines, reference 300, rules 200, process 200, backlog 300, 100
+  characters a line, and 250 lines for `CLAUDE.md` plus this file.
+- `docs-audit` in `lint.yml` runs `python3 ci/docs.py check --base origin/main`.
+- A convention that is new or changed updates `.amazonq/rules/` in the same change.
 
 ## Destructive Actions in the Card
 
@@ -101,6 +152,9 @@ npm test
 
 # Compile check
 find custom_components -name "*.py" -exec python -m py_compile {} +
+
+# Docs (pip install PyYAML)
+python3 ci/docs.py check --base origin/main
 ```
 
 See CONTRIBUTING.md for full details including integration tests.
