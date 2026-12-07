@@ -1,0 +1,63 @@
+name: Docs screenshots
+description: >
+  Start the e2e Home Assistant, run the captures that docs/image-manifest.json names,
+  and write the guide images to out-dir. Fails with the shot names and keeps the
+  traces as an artifact when a capture fails after its retries.
+
+inputs:
+  out-dir:
+    description: Directory for the PNG files.
+    required: true
+  trace-artifact:
+    description: The artifact name for the traces of a failed capture. Unique per job.
+    required: false
+    default: docs-shots-traces
+  manifest:
+    description: The image manifest.
+    required: false
+    default: docs/image-manifest.json
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: "22"
+
+    # --ignore-scripts: no package in this lockfile needs an install script.
+    - name: Install the e2e packages
+      shell: bash
+      run: npm ci --ignore-scripts --prefix tests/e2e
+
+    - name: Install Playwright Chromium
+      shell: bash
+      working-directory: tests/e2e
+      run: npx playwright install --with-deps chromium
+
+    # ci/capture-docs.sh starts Home Assistant again on the seeded config before each
+    # capture (scripts/e2e-up.sh), the same compose files as e2e.yml.
+    - name: Run the captures
+      shell: bash
+      env:
+        MANIFEST: ${{ inputs.manifest }}
+        OUT_DIR: ${{ inputs.out-dir }}
+      run: bash ci/capture-docs.sh "$OUT_DIR"
+
+    - name: Keep the traces of a failed capture
+      if: failure()
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.trace-artifact }}
+        path: tests/e2e/test-results/
+        retention-days: 7
+        if-no-files-found: ignore
+
+    - name: Show the Home Assistant log of a failed capture
+      if: failure()
+      shell: bash
+      run: bash scripts/e2e-compose.sh logs --no-color homeassistant | tail -200
+
+    - name: Stop Home Assistant
+      if: always()
+      shell: bash
+      run: bash scripts/e2e-compose.sh down -v

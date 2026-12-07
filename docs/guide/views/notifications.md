@@ -8,6 +8,8 @@ summary: How Signal Lights sends a persistent notification and mobile notificati
 Signal Lights can send a notification when signals are active. Notifications are off by
 default.
 
+![The notifications section with notifications on and 1 target](../../images/notifications-section.png)
+
 ## What is sent
 
 The message lists the names of all active signals, 1 name on each line, in priority order.

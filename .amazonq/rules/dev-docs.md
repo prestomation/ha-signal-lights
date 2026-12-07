@@ -63,6 +63,34 @@ summary: How the dev docs are typed, capped and checked, and how to keep a desig
   a fact in 1 place and link to it.
 - `lint.yml`'s `docs-audit` job runs `python3 ci/docs.py check --base origin/main`.
 
+## Guide images
+
+- **Each image in a guide page or the README is in `docs/image-manifest.json`.** A guide
+  image names the capture that makes it: `{"kind": "guide", "capture": "<name>"}` for
+  `tests/e2e/<name>.capture.ts`. An image that a person makes by hand is `asset`. A PR
+  evidence image is `evidence` and no page shows it.
+- **A capture writes each screenshot with `docShot(page, '<name>', opts)`** from
+  `tests/e2e/shots.ts`. The name is a string literal, or a ternary of 2 literals, and is
+  the file name without `.png`. Never call `page.screenshot` in a capture.
+- **A card shot is a clip of the page** (`cardClip` in `screenshots.capture.ts`). An
+  element shot of a tall card draws the sticky header of Home Assistant over it. The
+  viewport of `screenshots.config.ts` is tall enough for the largest card.
+- **Open each new PNG before you commit the change.** Check that the form shows its
+  fields and that nothing is blank or cut. A run twice must give the same bytes.
+- `python3 ci/check_images.py` checks the manifest, the pages and the `docShot` calls with
+  no Home Assistant. `docs-audit` runs it.
+- `bash ci/capture-docs.sh OUT_DIR` runs the guide captures. It starts Home Assistant again
+  on the seeded config of `tests/e2e/ha_config` (`scripts/e2e-up.sh`) before each one. Then
+  it checks that each guide image is in `OUT_DIR`. The seed has no dates, so no date moves.
+- **The docs build makes the guide images. Do not commit them.** `docs-deploy.yml` and
+  `docs-preview.yml` run the captures (`.github/actions/docs-shots`), check the output and
+  build the site from it. A failed capture fails the build, and the live site stays as it
+  was. `website/scripts/sync-assets.mjs` copies guide and asset images only.
+- On github.com, a guide page shows no images, because the PNG files are not committed.
+  The docs site is the rendered guide.
+- **A new surface of the card gets a spec in `tests/e2e/tests/`** that asserts its
+  behavior. A screenshot documents a surface and does not test it.
+
 ## Keep the rules current
 
 - When a convention is set or changed, in a conversation, a review, or a PR, update the

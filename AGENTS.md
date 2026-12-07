@@ -101,6 +101,10 @@ tests/
   `implements`.** Unbuilt work goes in `IDEAS.md`.
 - **Caps**: design 150 lines, reference 300, rules 200, process 200, backlog 300, 100
   characters a line, and 250 lines for `CLAUDE.md` plus this file.
+- **A guide image is made by a capture, never committed.** Read the rules in
+  [dev-docs.md](.amazonq/rules/dev-docs.md#guide-images). A new surface of the card needs a
+  spec in `tests/e2e/tests/` and, if a guide page shows it, a `docShot` in
+  `tests/e2e/screenshots.capture.ts`.
 - `docs-audit` in `lint.yml` runs `python3 ci/docs.py check --base origin/main`.
 - A convention that is new or changed updates `.amazonq/rules/` in the same change.
 

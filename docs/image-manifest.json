@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "pages": [
+    "README.md",
+    "website/docs/intro.md",
+    "docs/guide/**/*.md"
+  ],
+  "images_dir": "docs/images",
+  "site_prefixes": [
+    "/img/screenshots/",
+    "https://prestomation.github.io/ha-signal-lights/img/screenshots/"
+  ],
+  "captures_dir": "tests/e2e",
+  "commit_guide_images": false,
+  "images": {
+    "add-light-form.png": {"kind": "guide", "capture": "screenshots"},
+    "add-signal-entity.png": {"kind": "guide", "capture": "screenshots"},
+    "add-signal-numeric.png": {"kind": "guide", "capture": "screenshots"},
+    "card-active-signals.png": {"kind": "guide", "capture": "screenshots"},
+    "card-editor.png": {"kind": "guide", "capture": "screenshots"},
+    "card-overview.png": {"kind": "guide", "capture": "screenshots"},
+    "edit-signal-form.png": {"kind": "guide", "capture": "screenshots"},
+    "notifications-section.png": {"kind": "guide", "capture": "screenshots"}
+  }
+}
