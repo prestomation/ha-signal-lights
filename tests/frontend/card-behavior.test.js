@@ -128,7 +128,7 @@ describe('signal actions', () => {
     expect(hass.serviceCalls.find((c) => c.service === 'dismiss_signal')).toBeTruthy();
   });
 
-  it('remove requires a second confirming click', async () => {
+  it('remove asks through the confirm dialog, then calls remove_signal', async () => {
     const hass = new FakeHass(makeSnapshot());
     hass.onServiceCall = (d, s, data) => {
       if (s === 'remove_signal') {
@@ -136,14 +136,13 @@ describe('signal actions', () => {
       }
     };
     const card = await mountCard(hass);
-    const btn = card.shadowRoot.querySelector('.signal-row .btn-remove');
-    btn.click();
+    card.shadowRoot.querySelector('.signal-row .btn-remove').click();
     await flush();
     expect(hass.serviceCalls.filter((c) => c.service === 'remove_signal')).toHaveLength(0);
-    expect(btn.textContent).toBe('⚠️');
-    btn.click();
+    document.querySelector('.sl-confirm-ok').click();
     await flush();
     expect(hass.serviceCalls.filter((c) => c.service === 'remove_signal')).toHaveLength(1);
+    expect(document.querySelector('[role="alertdialog"]')).toBeNull();
   });
 
   it('drag-and-drop reorders signals via reorder_signals', async () => {
@@ -308,7 +307,7 @@ describe('lights', () => {
     expect(row.textContent).toContain('Brightness: 128');
   });
 
-  it('removing a light requires confirmation then calls remove_light', async () => {
+  it('removing a light asks through the confirm dialog, then calls remove_light', async () => {
     const hass = new FakeHass(makeSnapshot());
     hass.onServiceCall = (d, s, data) => {
       if (s === 'remove_light') {
@@ -316,11 +315,10 @@ describe('lights', () => {
       }
     };
     const card = await mountCard(hass);
-    const btn = card.shadowRoot.querySelector('.light-row .btn-remove');
-    btn.click();
+    card.shadowRoot.querySelector('.light-row .btn-remove').click();
     await flush();
     expect(hass.serviceCalls.filter((c) => c.service === 'remove_light')).toHaveLength(0);
-    btn.click();
+    document.querySelector('.sl-confirm-ok').click();
     await flush();
     const call = hass.serviceCalls.find((c) => c.service === 'remove_light');
     expect(call.data.entity_id).toBe('light.desk');
