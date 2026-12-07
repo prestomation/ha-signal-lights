@@ -5,7 +5,7 @@ implements:
   - custom_components/signal_lights/frontend/signal-lights-card.js
   - custom_components/signal_lights/frontend/signal-lights-utils.js
 related: [store-services]
-source_hash: ae1d137ab287
+source_hash: ad33a75a7dae
 ---
 
 # Card
@@ -50,6 +50,15 @@ The card has 3 sections: lights, signals and notifications. Each section has a f
 add action. A signal row shows a color swatch and the trigger text. It has edit and remove
 buttons, a trigger button for an event signal that is not active, and a dismiss button for an
 active signal. A drag handle reorders the signals and calls `reorder_signals`.
+
+### Confirm dialog
+
+A click on the remove button of a light or a signal opens a confirm dialog, and the card calls
+the service only after the user confirms. The dialog has the role `alertdialog` and names the
+item. Cancel has the focus and Tab stays inside the dialog. Escape or a click outside the
+dialog cancels, and the focus returns to the remove button. A new snapshot does not close
+the dialog. The text of the dialog is in 1 table, `_CONFIRM_TEXT`. The dismiss button and the
+Cancel button of a form ask for no confirmation.
 
 ### Data
 

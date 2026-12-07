@@ -1,9 +1,9 @@
 node_modules/
 package-lock.json
-# The docs site needs its lock file for `npm ci`.
-!website/package-lock.json
 # The browser tests need their lock file for `npm ci`.
 !tests/e2e/package-lock.json
+# The docs site needs its lock file for `npm ci`.
+!website/package-lock.json
 __pycache__/
 *.py[cod]
 *$py.class
