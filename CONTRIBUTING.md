@@ -64,6 +64,24 @@ Integration tests talk to HA over both REST and the WebSocket API
 card uses, so service errors and `signal_lights/config` / `subscribe`
 behavior are exercised exactly as the card sees them.
 
+### Browser tests (requires Docker)
+
+The browser tests open the card in a real Chromium, in a real Home Assistant. They use the
+real `ha-entity-picker` of Home Assistant. They are in `tests/e2e`. The Home Assistant
+config for them is in `tests/e2e/ha_config`: demo lights, 2 helpers, and a dashboard that
+holds the card.
+
+```bash
+npm ci --prefix tests/e2e
+cd tests/e2e && npx playwright install chromium && cd ../..
+bash scripts/e2e-up.sh                # start Home Assistant from the seed and wait
+bash scripts/test-e2e.sh              # run the tests
+bash scripts/e2e-compose.sh down -v   # stop it
+```
+
+The integration tests and the browser tests both use port 8123. Stop one stack before you
+start the other. If a Chromium is installed already, set `CHROMIUM_EXEC` to its path.
+
 ### Home Assistant log gate
 
 The integration workflow saves the Home Assistant container log (`ha.log`,
@@ -106,6 +124,7 @@ All CI workflows call scripts from `scripts/` — you can run the same checks lo
 | Unit tests that load the integration (fail on blocking calls in the event loop, via `blockbuster`) | `python -m pytest tests/unit -v` |
 | Home Assistant log gate (after integration tests) | `docker compose -f tests/integration/docker-compose.yml logs --no-color homeassistant > ha.log; python scripts/check_ha_log.py --domain signal_lights ha.log` |
 | Integration tests | See above (Docker required) |
+| Browser tests (card in a real Home Assistant) | `bash scripts/e2e-up.sh && bash scripts/test-e2e.sh` (Docker required) |
 | HACS validation | Runs HACS action (CI only) |
 | hassfest validation | Runs hassfest (CI only, but `python -m script.hassfest` works locally with HA dev env) |
 

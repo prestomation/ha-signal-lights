@@ -1,0 +1,12 @@
+{
+  "name": "signal-lights-e2e",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Playwright browser tests of the Signal Lights card against a real Home Assistant",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1"
+  }
+}

@@ -1,5 +1,7 @@
 node_modules/
 package-lock.json
+# The browser tests need their lock file for `npm ci`.
+!tests/e2e/package-lock.json
 # The docs site needs its lock file for `npm ci`.
 !website/package-lock.json
 __pycache__/
@@ -37,3 +39,22 @@ tests/integration/ha_config/automations.yaml
 tests/integration/ha_config/scenes.yaml
 tests/integration/ha_config/scripts.yaml
 tests/integration/ha_config/secrets.yaml
+
+# HA runtime files of the browser tests. The seed files stay tracked.
+tests/e2e/ha_config/.storage/*
+!tests/e2e/ha_config/.storage/core.config_entries
+!tests/e2e/ha_config/.storage/signal_lights_01JSIGNALLIGHTS0E2ESEED001
+tests/e2e/ha_config/.HA_VERSION
+tests/e2e/ha_config/.ha_run.lock
+tests/e2e/ha_config/.cloud/
+tests/e2e/ha_config/.dashboards/
+tests/e2e/ha_config/blueprints/
+tests/e2e/ha_config/deps/
+tests/e2e/ha_config/tts/
+tests/e2e/ha_config/home-assistant.log*
+tests/e2e/ha_config/home-assistant_v2.db*
+tests/e2e/ha_config/automations.yaml
+tests/e2e/ha_config/scenes.yaml
+tests/e2e/ha_config/scripts.yaml
+tests/e2e/ha_config/secrets.yaml
+tests/e2e/ha_config/known_devices.yaml
