@@ -4,7 +4,7 @@
  */
 import { test, expect } from '@playwright/test';
 import { withWs } from '../ha-ws';
-import { callService, ENTRY_ID, fillStable, getState, openCard, pickEntity, resetSetup, signalRow, signalLights, snapshot, statusText } from './helpers';
+import { callService, ENTRY_ID, getState, openCard, pickEntity, resetSetup, signalRow, signalLights, snapshot, statusText } from './helpers';
 
 test.beforeEach(async () => {
   await callService('input_boolean', 'turn_off', { entity_id: ['input_boolean.front_door', 'input_boolean.package'] });
@@ -31,7 +31,6 @@ test('adds a light with a brightness', async ({ page }) => {
 test('adds a signal with an entity trigger', async ({ page }) => {
   const card = await openCard(page);
   await card.locator('#sl-add-signal-btn').click();
-  // A change of the trigger mode draws the form again, so set the mode first.
   await card.locator('#sl-sig-trigger-mode').selectOption('entity_on');
   await card.locator('#sl-sig-name').fill('Guest in the house');
   await card.locator('#sl-sig-color-r').fill('0');
@@ -64,9 +63,9 @@ test('adds a signal with a numeric trigger and a duration', async ({ page }) => 
   await card.locator('#sl-sig-trigger-type').selectOption('event');
   // The numeric mode lists sensors only.
   await pickEntity(page, card.locator('#sl-sig-entity'), 'Outside Temperature');
-  await fillStable(card.locator('#sl-sig-threshold'), '90');
+  await card.locator('#sl-sig-threshold').fill('90');
   await card.locator('#sl-sig-direction').selectOption('above');
-  await fillStable(card.locator('#sl-sig-duration'), '45');
+  await card.locator('#sl-sig-duration').fill('45');
   await card.locator('#sl-add-signal-submit').click();
 
   await expect(signalRow(card, 'Hot battery')).toContainText('event · sensor.outside_temperature > 90');
@@ -170,4 +169,59 @@ test('the editor turns on cycling and the lights show each signal', async ({ pag
     .toBeGreaterThanOrEqual(2);
   expect([...seen]).toEqual(expect.arrayContaining(['[255,0,0]', '[255,165,0]']));
   await signalLights('config');
+});
+
+test('a change of the trigger mode keeps the other fields of the add form', async ({ page }) => {
+  const card = await openCard(page);
+  await card.locator('#sl-add-signal-btn').click();
+  await card.locator('#sl-sig-name').fill('Guest in the house');
+  await card.locator('#sl-sig-color-r').fill('0');
+  await card.locator('#sl-sig-color-g').fill('255');
+  await card.locator('#sl-sig-color-b').fill('255');
+  await card.locator('#sl-sig-trigger-type').selectOption('event');
+  await card.locator('#sl-sig-duration').fill('45');
+  await card.locator('#sl-sig-trigger-mode').selectOption('entity_on');
+
+  await expect(card.locator('#sl-sig-name')).toHaveValue('Guest in the house');
+  await expect(card.locator('#sl-sig-color-r')).toHaveValue('0');
+  await expect(card.locator('#sl-sig-color-g')).toHaveValue('255');
+  await expect(card.locator('#sl-sig-color-b')).toHaveValue('255');
+  await expect(card.locator('#sl-sig-trigger-type')).toHaveValue('event');
+  await expect(card.locator('#sl-sig-duration')).toHaveValue('45');
+  await expect(card.locator('#sl-sig-duration-row')).toBeVisible();
+
+  await pickEntity(page, card.locator('#sl-sig-entity'), 'Package');
+  await card.locator('#sl-add-signal-submit').click();
+  await expect(signalRow(card, 'Guest in the house')).toContainText('event · input_boolean.package is on');
+  expect((await snapshot()).signals.find((s) => s.name === 'Guest in the house')).toMatchObject({
+    color: [0, 255, 255],
+    trigger_type: 'event',
+    duration: 45,
+  });
+});
+
+test('a threshold typed after the entity pick stays', async ({ page }) => {
+  const card = await openCard(page);
+  await card.locator('#sl-add-signal-btn').click();
+  await card.locator('#sl-sig-trigger-mode').selectOption('numeric_threshold');
+  await card.locator('#sl-sig-name').fill('Hot outside');
+  await pickEntity(page, card.locator('#sl-sig-entity'), 'Outside Temperature');
+  await card.locator('#sl-sig-threshold').fill('90');
+  await page.waitForTimeout(1500);
+  await expect(card.locator('#sl-sig-threshold')).toHaveValue('90');
+  await card.locator('#sl-add-signal-submit').click();
+  await expect(signalRow(card, 'Hot outside')).toContainText('sensor.outside_temperature > 90');
+});
+
+test('the target list leaves out the notify service of the sidebar', async ({ page }) => {
+  const card = await openCard(page);
+  // The card reads the notify services from Home Assistant.
+  const services = await page.evaluate(() => {
+    const hass = (document.querySelector('home-assistant') as any).hass;
+    return Object.keys(hass.services.notify || {});
+  });
+  expect(services).toContain('persistent_notification');
+  await expect(card.locator('#sl-notif-enabled')).toBeVisible();
+  await expect(card.locator('#sl-notif-targets input[value="notify.persistent_notification"]')).toHaveCount(0);
+  await expect(card.locator('#sl-notif-targets-text, #sl-notif-targets')).not.toContainText('persistent_notification');
 });

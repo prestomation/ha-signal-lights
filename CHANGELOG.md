@@ -6,6 +6,12 @@
 - Removing a light or a signal in the card now asks first, in a dialog that
   names the item. Before, the two-step ✕ button could remove a signal after one
   tap, or ignore a tap, and a removed signal had to be typed again.
+- The form to add a signal keeps the name, the color, the trigger type and the
+  duration when you change the trigger mode. Before, the form cleared them. The
+  form to change a signal keeps the trigger type and the duration.
+- The list of notification targets in the card no longer shows
+  `notify.persistent_notification`. A signal that used this target added 1 new
+  notification to the sidebar for each change.
 
 ## [1.3.2] - 2026-11-02
 
