@@ -16,7 +16,6 @@ import { test, expect, type Locator, type Page } from '@playwright/test';
 import { withWs } from './ha-ws';
 import {
   callService,
-  fillStable,
   openCard,
   pickEntity,
   resetSetup,
@@ -78,7 +77,6 @@ test('the form to add a light', async ({ page }) => {
 test('the form to add a signal with an entity trigger', async ({ page }) => {
   const card = await openCard(page);
   await card.locator('#sl-add-signal-btn').click();
-  // A change of the trigger mode draws the form again, so set the mode first.
   await card.locator('#sl-sig-trigger-mode').selectOption('entity_on');
   await card.locator('#sl-sig-name').fill('Guest in the house');
   await card.locator('#sl-sig-color-r').fill('0');
@@ -95,8 +93,8 @@ test('the form to add a signal with a numeric trigger', async ({ page }) => {
   await card.locator('#sl-sig-name').fill('Hot outside');
   await card.locator('#sl-sig-trigger-type').selectOption('event');
   await pickEntity(page, card.locator('#sl-sig-entity'), 'Outside Temperature');
-  await fillStable(card.locator('#sl-sig-threshold'), '90');
-  await fillStable(card.locator('#sl-sig-duration'), '120');
+  await card.locator('#sl-sig-threshold').fill('90');
+  await card.locator('#sl-sig-duration').fill('120');
   await docShot(page, 'add-signal-numeric', { clip: await cardClip(page, card) });
 });
 

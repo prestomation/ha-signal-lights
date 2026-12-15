@@ -32,3 +32,6 @@ message `clear_notification` to each target.
 A target has the form `notify.<name>`, such as `notify.mobile_app_phone`, and a setup has at
 most 10 targets. The service call fails if a target does not match the form. If stored data
 holds such a target, Signal Lights skips it and writes a warning to the log.
+
+The card does not list `notify.persistent_notification`. Signal Lights makes the sidebar
+notification by itself. This target adds 1 more notification for each change.

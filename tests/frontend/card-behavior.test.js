@@ -264,7 +264,7 @@ describe('edit form', () => {
 describe('notifications', () => {
   it('lists notify services as checkboxes and saves the selection', async () => {
     const hass = new FakeHass(makeSnapshot());
-    hass.services = { notify: { mobile_app_phone: {}, persistent_notification: {} } };
+    hass.services = { notify: { mobile_app_phone: {}, mobile_app_tablet: {} } };
     const card = await mountCard(hass);
 
     const boxes = card.shadowRoot.querySelectorAll('#sl-notif-targets input[type="checkbox"]');

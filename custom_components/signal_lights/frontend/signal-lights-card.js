@@ -160,6 +160,9 @@ function _readTriggerConfig(container, idPrefix, mode) {
   return { triggerConfig, template };
 }
 
+/** The notify service that creates a sidebar notification with a new ID for each call. */
+const _SIDEBAR_NOTIFY_TARGET = 'notify.persistent_notification';
+
 /** Domain filters per trigger mode for entity selection. */
 const _PICKER_DOMAINS = {
   entity_on: ['binary_sensor', 'switch', 'light', 'input_boolean'],
@@ -1166,7 +1169,9 @@ class SignalLightsCard extends HTMLElement {
 
     const triggerFields = _buildTriggerFieldsHtml(mode, cfg, signal, 'sl-edit-sig');
 
-    const isEvent = signal.trigger_type === 'event';
+    const triggerType = signal._editTriggerType || signal.trigger_type;
+    const isEvent = triggerType === 'event';
+    const editDuration = signal._editDuration || signal.duration || 60;
 
     container.innerHTML = `
       <div class="edit-form-inner">
@@ -1186,8 +1191,8 @@ class SignalLightsCard extends HTMLElement {
         <div class="form-row">
           <label>Trigger type</label>
           <select id="sl-edit-sig-trigger-type">
-            <option value="condition" ${signal.trigger_type === 'condition' ? 'selected' : ''}>Condition (active while true)</option>
-            <option value="event" ${signal.trigger_type === 'event' ? 'selected' : ''}>Event (fires for a duration)</option>
+            <option value="condition" ${triggerType === 'condition' ? 'selected' : ''}>Condition (active while true)</option>
+            <option value="event" ${triggerType === 'event' ? 'selected' : ''}>Event (fires for a duration)</option>
           </select>
         </div>
         <div class="form-row">
@@ -1202,7 +1207,7 @@ class SignalLightsCard extends HTMLElement {
         ${triggerFields}
         <div class="form-row" id="sl-edit-sig-duration-row" style="display:${isEvent ? 'block' : 'none'}">
           <label>Duration (seconds)</label>
-          <input type="number" id="sl-edit-sig-duration" value="${signal.duration || 60}" min="1" max="86400" />
+          <input type="number" id="sl-edit-sig-duration" value="${_esc(String(editDuration))}" min="1" max="86400" />
         </div>
         <div class="form-actions">
           <button class="btn-primary" id="sl-edit-sig-save">Save</button>
@@ -1217,6 +1222,8 @@ class SignalLightsCard extends HTMLElement {
     container.querySelector('#sl-edit-sig-trigger-mode').addEventListener('change', (e) => {
       this._editSignalMode = e.target.value;
       const updatedSignal = { ...signal };
+      updatedSignal._editTriggerType = container.querySelector('#sl-edit-sig-trigger-type').value;
+      updatedSignal._editDuration = parseInt(container.querySelector('#sl-edit-sig-duration').value) || 60;
       const nameEl = container.querySelector('#sl-edit-sig-name');
       if (nameEl) updatedSignal._editName = nameEl.value;
       const rEl = container.querySelector('#sl-edit-sig-color-r');
@@ -1322,6 +1329,9 @@ class SignalLightsCard extends HTMLElement {
     if (this._hass && this._hass.services && this._hass.services.notify) {
       for (const svc of Object.keys(this._hass.services.notify).sort()) {
         const target = `notify.${svc}`;
+        // The setup already makes its own sidebar notification. This target adds 1 more
+        // notification, with a new ID, for each change. Show it only if it is saved.
+        if (target === _SIDEBAR_NOTIFY_TARGET && !currentTargets.has(target)) continue;
         notifyServices.push(target);
       }
     }
@@ -1462,30 +1472,34 @@ class SignalLightsCard extends HTMLElement {
     }
   }
 
-  _renderAddSignalForm(form) {
+  _renderAddSignalForm(form, draft = {}) {
     const mode = this._addSignalMode;
     const triggerFields = _buildTriggerFieldsHtml(mode, {}, null, 'sl-sig');
+    const color = draft.color || [255, 0, 0];
+    const hexColor = _rgbToHex(color);
+    const isEvent = draft.triggerType === 'event';
+    const duration = draft.duration || 60;
 
     form.innerHTML = `
       <div class="inline-form-inner">
         <div class="form-row">
           <label>Signal name</label>
-          <input type="text" id="sl-sig-name" placeholder="Front door open" />
+          <input type="text" id="sl-sig-name" placeholder="Front door open" value="${_esc(draft.name || '')}" />
         </div>
         <div class="form-row">
           <label>Color</label>
           <div class="color-picker-row">
-            <div id="sl-sig-color-preview" class="color-preview" style="background:#ff0000"></div>
-            <label>R</label><input type="number" id="sl-sig-color-r" min="0" max="255" value="255" class="rgb-input" />
-            <label>G</label><input type="number" id="sl-sig-color-g" min="0" max="255" value="0" class="rgb-input" />
-            <label>B</label><input type="number" id="sl-sig-color-b" min="0" max="255" value="0" class="rgb-input" />
+            <div id="sl-sig-color-preview" class="color-preview" style="background:${_esc(hexColor)}"></div>
+            <label>R</label><input type="number" id="sl-sig-color-r" min="0" max="255" value="${_esc(String(color[0]))}" class="rgb-input" />
+            <label>G</label><input type="number" id="sl-sig-color-g" min="0" max="255" value="${_esc(String(color[1]))}" class="rgb-input" />
+            <label>B</label><input type="number" id="sl-sig-color-b" min="0" max="255" value="${_esc(String(color[2]))}" class="rgb-input" />
           </div>
         </div>
         <div class="form-row">
           <label>Trigger type</label>
           <select id="sl-sig-trigger-type">
-            <option value="condition">Condition (active while true)</option>
-            <option value="event">Event (fires for a duration)</option>
+            <option value="condition" ${isEvent ? '' : 'selected'}>Condition (active while true)</option>
+            <option value="event" ${isEvent ? 'selected' : ''}>Event (fires for a duration)</option>
           </select>
         </div>
         <div class="form-row">
@@ -1498,9 +1512,9 @@ class SignalLightsCard extends HTMLElement {
           </select>
         </div>
         ${triggerFields}
-        <div class="form-row" id="sl-sig-duration-row" style="display:none">
+        <div class="form-row" id="sl-sig-duration-row" style="display:${isEvent ? 'block' : 'none'}">
           <label>Duration (seconds)</label>
-          <input type="number" id="sl-sig-duration" value="60" min="1" max="86400" />
+          <input type="number" id="sl-sig-duration" value="${_esc(String(duration))}" min="1" max="86400" />
         </div>
         <div class="form-actions">
           <button class="btn-primary" id="sl-add-signal-submit">Add Signal</button>
@@ -1509,10 +1523,15 @@ class SignalLightsCard extends HTMLElement {
       </div>
     `;
 
-    // Mode change handler
+    // Mode change handler. The new form keeps the name, color, type and duration.
     form.querySelector('#sl-sig-trigger-mode').addEventListener('change', (e) => {
       this._addSignalMode = e.target.value;
-      this._renderAddSignalForm(form);
+      this._renderAddSignalForm(form, {
+        name: form.querySelector('#sl-sig-name').value,
+        color: ['r', 'g', 'b'].map(ch => parseInt(form.querySelector(`#sl-sig-color-${ch}`).value) || 0),
+        triggerType: form.querySelector('#sl-sig-trigger-type').value,
+        duration: parseInt(form.querySelector('#sl-sig-duration').value) || 60,
+      });
     });
 
     _injectEntityPicker(form, 'sl-sig', mode, this._hass, '');

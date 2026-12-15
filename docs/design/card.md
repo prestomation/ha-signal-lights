@@ -5,7 +5,7 @@ implements:
   - custom_components/signal_lights/frontend/signal-lights-card.js
   - custom_components/signal_lights/frontend/signal-lights-utils.js
 related: [store-services]
-source_hash: ad33a75a7dae
+source_hash: ef7099ba37c0
 ---
 
 # Card
@@ -50,6 +50,11 @@ The card has 3 sections: lights, signals and notifications. Each section has a f
 add action. A signal row shows a color swatch and the trigger text. It has edit and remove
 buttons, a trigger button for an event signal that is not active, and a dismiss button for an
 active signal. A drag handle reorders the signals and calls `reorder_signals`.
+
+A change of the trigger mode draws a form again. The form to add a signal keeps the name, the
+color, the trigger type and the duration. The form to change a signal keeps the same fields.
+The notifications section lists the notify services of Home Assistant. It leaves out
+`notify.persistent_notification` unless the setup has it as a target.
 
 ### Confirm dialog
 

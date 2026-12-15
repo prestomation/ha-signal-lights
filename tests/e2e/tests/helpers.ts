@@ -78,18 +78,9 @@ export async function pickEntity(page: Page, picker: Locator, friendlyName: stri
   const exact = new RegExp(`^\\s*${friendlyName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s`);
   await page.locator('ha-combo-box-item', { hasText: exact }).first().click();
   await expect(picker).toContainText(friendlyName);
-}
-
-/**
- * Fill an input and check that the value stays. The card draws a form again when a
- * snapshot arrives or when the entity picker closes, and a draw resets the fields,
- * so a single `fill` can be lost.
- */
-export async function fillStable(input: Locator, value: string): Promise<void> {
-  await expect(async () => {
-    await input.fill(value);
-    await expect(input).toHaveValue(value, { timeout: 500 });
-  }).toPass({ timeout: 10_000 });
+  // After a pick, the dropdown keeps the focus in its search field for a short time.
+  // Text that a spec types in this time goes to the search field, not to the form.
+  await expect(page.locator('ha-generic-picker wa-input')).toHaveCount(0);
 }
 
 /** A signal row of the card, by the name of the signal. */
