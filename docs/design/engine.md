@@ -4,7 +4,7 @@ summary: How the pure engine decides which signal is active and which color each
 implements:
   - custom_components/signal_lights/engine.py
 related: [architecture, coordinator]
-source_hash: d345cb55ed31
+source_hash: f60653e05621
 ---
 
 # Engine
@@ -57,6 +57,10 @@ brightness. An empty light filter means all lights.
 active already. An event signal with a duration above 0 gets an expiry time. A condition
 signal has none. `deactivate_signal` and `dismiss_signal` remove a signal at once.
 `cleanup_expired` removes the event signals whose time is over.
+
+`set_signals` gives each active signal its new definition, so a new color, position or light
+filter applies at the next evaluation. The end of an event signal is its activation time plus
+its duration. A new duration moves the end, and the event ends at once if that time is over.
 
 `should_activate_from_template` says if a true template result activates a signal. A
 condition signal always activates, but an event signal activates only when the coordinator

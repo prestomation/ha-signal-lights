@@ -209,6 +209,13 @@ class ActiveSignal:
         return time.monotonic() >= self.expires_at
 
 
+def _expiry(signal: Signal, activated_at: float) -> float | None:
+    """Return the end time of an event signal, or None if it has no end."""
+    if signal.trigger_type == "event" and signal.duration > 0:
+        return activated_at + signal.duration
+    return None
+
+
 class SignalEngine:
     """Evaluates signal priorities and determines light states.
 
@@ -237,9 +244,21 @@ class SignalEngine:
         return list(self._lights)
 
     def set_signals(self, signals: list[Signal]) -> None:
-        """Replace the signal configuration."""
+        """Replace the signal configuration.
+
+        An active signal gets its new definition, so a new color, position,
+        light filter or duration applies at once.
+        """
+        self.cleanup_expired()  # a longer duration must not bring back an ended event
         self._signals = list(signals)
         self._signal_index = {s.name: s for s in self._signals}
+        for active in self._active:
+            signal = self._find_signal(active.signal.name)
+            if signal is None:
+                continue
+            if signal.trigger_type == active.signal.trigger_type:
+                active.expires_at = _expiry(signal, active.activated_at)
+            active.signal = signal
         self._invalidate_cache()
 
     def set_lights(self, lights: list[LightConfig]) -> None:
@@ -275,14 +294,10 @@ class SignalEngine:
             if active.signal.name == signal_name and not active.is_expired:
                 return True
 
-        expires_at = None
-        if signal.trigger_type == "event" and signal.duration > 0:
-            expires_at = now + signal.duration
-
         self._active.append(ActiveSignal(
             signal=signal,
             activated_at=now,
-            expires_at=expires_at,
+            expires_at=_expiry(signal, now),
         ))
         self._invalidate_cache()
         return True

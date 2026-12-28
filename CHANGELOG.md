@@ -6,6 +6,9 @@
 - Removing a light or a signal in the card now asks first, in a dialog that
   names the item. Before, the two-step ✕ button could remove a signal after one
   tap, or ignore a tap, and a removed signal had to be typed again.
+- A new color, position, light filter or duration of an active signal applies when
+  you save it. Before, the lights kept the old values until the signal turned on
+  again.
 - The form to add a signal keeps the name, the color, the trigger type and the
   duration when you change the trigger mode. Before, the form cleared them. The
   form to change a signal keeps the trigger type and the duration.

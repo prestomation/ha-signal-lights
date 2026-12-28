@@ -32,6 +32,9 @@ turn it off.
 
 After it ends, the signal becomes active again when the trigger changes to true again.
 
+You can change the duration of a signal that is active. The new duration counts from the time
+when the signal became active. The signal turns off at once if that time is over.
+
 ## Condition signals
 
 A condition signal is active while its trigger is true. It turns off when the trigger

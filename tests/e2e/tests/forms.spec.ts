@@ -4,7 +4,7 @@
  */
 import { test, expect } from '@playwright/test';
 import { withWs } from '../ha-ws';
-import { callService, ENTRY_ID, getState, openCard, pickEntity, resetSetup, signalRow, signalLights, snapshot, statusText } from './helpers';
+import { callService, ENTRY_ID, expectLight, getState, openCard, pickEntity, resetSetup, signalRow, signalLights, snapshot, statusText } from './helpers';
 
 test.beforeEach(async () => {
   await callService('input_boolean', 'turn_off', { entity_id: ['input_boolean.front_door', 'input_boolean.package'] });
@@ -103,6 +103,21 @@ test('a change of the trigger takes effect at once', async ({ page }) => {
   // 25 is below the new limit and above the old one.
   await callService('input_number', 'set_value', { entity_id: 'input_number.battery', value: 25 });
   await expect(statusText(card)).toHaveText('Low battery');
+});
+
+test('a new color of an active signal goes to the light at once', async ({ page }) => {
+  const card = await openCard(page);
+  await callService('input_boolean', 'turn_on', { entity_id: 'input_boolean.front_door' });
+  await expect(statusText(card)).toHaveText('Front door open');
+  await expectLight('light.bed_light', 'on', [255, 0, 0]);
+
+  await signalRow(card, 'Front door open').locator('.btn-edit').click();
+  await card.locator('#sl-edit-sig-color-r').fill('0');
+  await card.locator('#sl-edit-sig-color-b').fill('255');
+  await card.locator('#sl-edit-sig-save').click();
+
+  await expectLight('light.bed_light', 'on', [0, 0, 255]);
+  expect(await snapshot()).toMatchObject({ active_signal: 'Front door open', active_color: '#0000ff' });
 });
 
 test('a drag changes the priority', async ({ page }) => {
