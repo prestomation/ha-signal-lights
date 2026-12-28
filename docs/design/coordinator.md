@@ -57,7 +57,7 @@ entry in a running Home Assistant, and when Home Assistant has started. The call
 
 A reload turns off each active signal that is gone or has another template or trigger type,
 before it reads the first results. During the start, the read waits for `homeassistant_started`:
-an entity that is not loaded yet reads as 0 and can make a numeric trigger true.
+an entity that is not loaded yet counts as 0 and can make a numeric trigger true.
 
 ### Armed events
 
