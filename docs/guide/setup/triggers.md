@@ -23,10 +23,12 @@ For the first 3 modes, Signal Lights builds the template. You do not write it.
 
 ## Rules for the values
 
+- The numeric trigger offers sensors and number helpers. A number helper is an
+  `input_number` entity. The threshold can be a decimal, such as `20.5`.
 - An entity ID uses lower case letters, digits and the `_` sign, in the form `domain.name`.
 - A state must not hold a quote, a brace or a slash.
 - For a threshold, the state of the entity is read as a number. A state that is not a number
-  counts as 0.
+  counts as 0, so an entity that is unavailable is below a threshold of 20.
 - Only an admin user can save a template trigger or change the template of a signal that
   uses one, but a call from an automation has no user and passes.
 

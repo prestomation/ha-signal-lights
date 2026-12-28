@@ -6,7 +6,7 @@
  * fallback scenarios live in card-issues.test.js.
  */
 import { describe, it, expect, afterEach } from 'vitest';
-import { FakeHass, makeSnapshot, mountCard, flush } from './helpers/fake-hass.js';
+import { FakeHass, makeSnapshot, makeSignal, mountCard, flush } from './helpers/fake-hass.js';
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -78,5 +78,30 @@ describe('entity picker lazy-load upgrade', () => {
     const picker = form.querySelector('#sl-edit-sig-entity');
     expect(picker.tagName).toBe('HA-ENTITY-PICKER');
     expect(picker.value).toBe('binary_sensor.front_door');
+  });
+
+  it('lets the picker of a numeric trigger offer sensors and number helpers, in both forms', async () => {
+    defineStubPicker();
+    const card = await mountCard(new FakeHass(makeSnapshot({
+      signals: [makeSignal({
+        trigger_mode: 'numeric_threshold',
+        trigger_config: { entity_id: 'input_number.limit', threshold: 20.5, direction: 'below' },
+      })],
+    })));
+
+    card.shadowRoot.querySelector('.btn-edit').click();
+    await flush();
+    const edit = card.shadowRoot.querySelector('.edit-signal-form-container');
+    expect(edit.querySelector('#sl-edit-sig-entity').includeDomains).toEqual(['sensor', 'input_number']);
+    expect(edit.querySelector('#sl-edit-sig-entity').value).toBe('input_number.limit');
+    expect(edit.querySelector('#sl-edit-sig-threshold').value).toBe('20.5');
+
+    card.shadowRoot.getElementById('sl-add-signal-btn').click();
+    const add = card.shadowRoot.getElementById('sl-add-signal-form');
+    const mode = add.querySelector('#sl-sig-trigger-mode');
+    mode.value = 'numeric_threshold';
+    mode.dispatchEvent(new Event('change', { bubbles: true }));
+    await flush();
+    expect(add.querySelector('#sl-sig-entity').includeDomains).toEqual(['sensor', 'input_number']);
   });
 });

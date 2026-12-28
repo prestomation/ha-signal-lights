@@ -599,6 +599,15 @@ class TestTriggerModes:
         )
         assert template == "{{ states('sensor.battery_level') | float(0) < 20 }}"
 
+    def test_numeric_threshold_accepts_a_number_helper_and_a_decimal(self):
+        """An input_number and a decimal threshold go into the template as they are."""
+        for direction, op in (("above", ">"), ("below", "<")):
+            template = generate_template_from_trigger(
+                "numeric_threshold",
+                {"entity_id": "input_number.limit", "threshold": 20.5, "direction": direction},
+            )
+            assert template == f"{{{{ states('input_number.limit') | float(0) {op} 20.5 }}}}"
+
     def test_template_mode_passes_through(self):
         """template mode returns the raw template string."""
         raw = "{{ states('sensor.x') | int > 5 }}"

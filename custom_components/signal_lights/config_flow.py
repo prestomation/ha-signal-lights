@@ -379,7 +379,7 @@ class SignalLightsOptionsFlow(OptionsFlow):
 
         schema_dict = {
             vol.Required("entity_id"): selector.EntitySelector(
-                selector.EntitySelectorConfig(domain="sensor")
+                selector.EntitySelectorConfig(domain=["sensor", "input_number"])
             ),
             vol.Required("threshold"): selector.NumberSelector(
                 selector.NumberSelectorConfig(mode=selector.NumberSelectorMode.BOX)

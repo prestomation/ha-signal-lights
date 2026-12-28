@@ -207,6 +207,28 @@ describe('issue #12 — adding a signal when ha-entity-picker is unavailable', (
     expect(options).toContain('binary_sensor.garage');
   });
 
+  it('offers sensors and number helpers, and no other entity, for a numeric trigger', async () => {
+    const hass = new FakeHass(makeSnapshot());
+    for (const id of [
+      'sensor.temperature', 'input_number.limit', 'input_boolean.guest', 'binary_sensor.garage',
+      'number.volume', 'counter.visits',
+    ]) {
+      hass.states[id] = { entity_id: id, attributes: {} };
+    }
+    const card = await mountCard(hass);
+
+    card.shadowRoot.getElementById('sl-add-signal-btn').click();
+    const form = card.shadowRoot.getElementById('sl-add-signal-form');
+    const mode = form.querySelector('#sl-sig-trigger-mode');
+    mode.value = 'numeric_threshold';
+    mode.dispatchEvent(new Event('change', { bubbles: true }));
+    await flush();
+
+    const options = [...form.querySelectorAll('datalist option')].map((o) => o.value);
+    expect(options).toEqual(['input_number.limit', 'sensor.temperature']);
+    expect(form.textContent).toContain('Sensor or number helper');
+  });
+
   it('shows a clear validation error instead of calling the service when no entity is set', async () => {
     const hass = new FakeHass(makeSnapshot());
     const card = await mountCard(hass);

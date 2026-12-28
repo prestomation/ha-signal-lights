@@ -136,6 +136,7 @@ Use these names and no others for these things.
 | condition signal | state signal | A signal that stays on while its template is true. |
 | trigger | rule, condition (alone) | The part of a signal that says when it turns on. |
 | trigger mode | trigger type (for the 4 modes) | The way a user sets a trigger: entity equals state, entity is on, numeric threshold or template. |
+| number helper | number input, slider | An `input_number` entity of Home Assistant. |
 | template | expression | A Jinja2 template that a signal uses to decide if it is true. |
 | priority | rank, weight | The place of a signal in the list. The first signal has the highest priority. |
 | active signal | winning signal, current signal | The signal with the highest priority among the signals that are on. |

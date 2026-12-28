@@ -12,7 +12,7 @@ to the log.
 """
 
 import pytest
-from conftest import HA_URL
+from conftest import HA_URL, get_signal
 
 FLOW_URL = f"{HA_URL}/api/config/config_entries/options/flow"
 
@@ -86,6 +86,37 @@ def test_options_flow_configure_notifications(ha, entry_id):
     r = ha.post(f"{FLOW_URL}/{flow_id}", json={"enabled": False}, timeout=15)
     assert r.status_code == 200, r.text
     assert r.json()["type"] == "create_entry", r.json()
+
+
+def test_options_flow_numeric_trigger_takes_a_number_helper(ha, ws, entry_id, unique_name):
+    """The numeric step takes an input_number with a decimal threshold. Another domain fails."""
+    flow_id = _start_flow(ha, entry_id)
+    url = f"{FLOW_URL}/{flow_id}"
+    r = ha.post(url, json={"action": "add_signal"}, timeout=15)
+    assert r.status_code == 200, r.text
+    r = ha.post(
+        url,
+        json={
+            "name": unique_name,
+            "color": [1, 2, 3],
+            "trigger_type": "condition",
+            "trigger_mode": "numeric_threshold",
+        },
+        timeout=15,
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["step_id"] == "trigger_numeric", r.json()
+
+    config = {"entity_id": "input_number.limit", "threshold": 20.5, "direction": "below"}
+    r = ha.post(url, json={**config, "entity_id": "input_boolean.limit"}, timeout=15)
+    assert r.status_code == 400, r.text
+    try:
+        r = ha.post(url, json=config, timeout=15)
+        assert r.status_code == 200, r.text
+        assert r.json()["type"] == "create_entry", r.json()
+        assert get_signal(ws, unique_name)["trigger_config"] == config
+    finally:
+        ws.call_service("signal_lights", "remove_signal", {"name": unique_name})
 
 
 def test_every_service_once(ws, unique_name):

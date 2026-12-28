@@ -88,7 +88,7 @@ function _buildTriggerFieldsHtml(mode, cfg, signal, idPrefix) {
     case 'numeric_threshold':
       return `
         <div class="form-row">
-          <label>Sensor entity</label>
+          <label>Sensor or number helper</label>
           <div id="${idPrefix}-entity-container" class="entity-picker-container"></div>
         </div>
         <div class="form-row">
@@ -166,7 +166,7 @@ const _SIDEBAR_NOTIFY_TARGET = 'notify.persistent_notification';
 /** Domain filters per trigger mode for entity selection. */
 const _PICKER_DOMAINS = {
   entity_on: ['binary_sensor', 'switch', 'light', 'input_boolean'],
-  numeric_threshold: ['sensor'],
+  numeric_threshold: ['sensor', 'input_number'],
   light_only: ['light'],
 };
 

@@ -61,7 +61,6 @@ test('adds a signal with a numeric trigger and a duration', async ({ page }) => 
   await card.locator('#sl-sig-trigger-mode').selectOption('numeric_threshold');
   await card.locator('#sl-sig-name').fill('Hot battery');
   await card.locator('#sl-sig-trigger-type').selectOption('event');
-  // The numeric mode lists sensors only.
   await pickEntity(page, card.locator('#sl-sig-entity'), 'Outside Temperature');
   await card.locator('#sl-sig-threshold').fill('90');
   await card.locator('#sl-sig-direction').selectOption('above');
@@ -75,6 +74,46 @@ test('adds a signal with a numeric trigger and a duration', async ({ page }) => 
     trigger_config: { entity_id: 'sensor.outside_temperature', threshold: 90, direction: 'above' },
     duration: 45,
   });
+});
+
+test('a numeric trigger takes a number helper and a decimal threshold', async ({ page }) => {
+  const card = await openCard(page);
+  await card.locator('#sl-add-signal-btn').click();
+  await card.locator('#sl-sig-trigger-mode').selectOption('numeric_threshold');
+  await card.locator('#sl-sig-name').fill('Cold house');
+
+  // The numeric mode lists sensors and number helpers. The front door is an input_boolean.
+  await card.locator('#sl-sig-entity').click();
+  const rows = page.locator('ha-combo-box-item');
+  await expect(rows.filter({ hasText: 'Outside Temperature' }).first()).toBeVisible();
+  await expect(rows.filter({ hasText: 'Front door' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('ha-generic-picker wa-input')).toHaveCount(0);
+
+  await pickEntity(page, card.locator('#sl-sig-entity'), 'Heating limit');
+  await card.locator('#sl-sig-threshold').fill('90.5');
+  await card.locator('#sl-add-signal-submit').click();
+  const row = signalRow(card, 'Cold house');
+  await expect(row).toContainText('condition · input_number.heating_limit > 90.5');
+  expect((await snapshot()).signals.find((s) => s.name === 'Cold house')).toMatchObject({
+    trigger_mode: 'numeric_threshold',
+    trigger_config: { entity_id: 'input_number.heating_limit', threshold: 90.5, direction: 'above' },
+  });
+
+  await callService('input_number', 'set_value', { entity_id: 'input_number.heating_limit', value: 90.6 });
+  await expect(statusText(card)).toHaveText('Cold house');
+  await callService('input_number', 'set_value', { entity_id: 'input_number.heating_limit', value: 90.4 });
+  await expect(statusText(card)).not.toHaveText('Cold house');
+
+  // The form to change a signal keeps the helper and takes the other direction.
+  await row.locator('.btn-edit').click();
+  await expect(card.locator('#sl-edit-sig-entity')).toContainText('Heating limit');
+  await expect(card.locator('#sl-edit-sig-threshold')).toHaveValue('90.5');
+  await card.locator('#sl-edit-sig-direction').selectOption('below');
+  await card.locator('#sl-edit-sig-save').click();
+  await expect(row).toContainText('input_number.heating_limit < 90.5');
+  await callService('input_number', 'set_value', { entity_id: 'input_number.heating_limit', value: 20.5 });
+  await expect(statusText(card)).toHaveText('Cold house');
 });
 
 test('shows the error of a service when a signal name exists', async ({ page }) => {
