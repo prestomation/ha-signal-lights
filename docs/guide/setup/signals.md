@@ -37,10 +37,19 @@ After it ends, the signal becomes active again when the trigger changes to true 
 A condition signal is active while its trigger is true. It turns off when the trigger
 changes to false. The duration has no effect.
 
+## Trigger that is already true
+
+If the trigger is already true when you save a signal, a condition signal becomes active at
+once. An event signal waits until its trigger changes to true again. The same rule applies when
+you change the trigger or the type of a signal. A save that changes other fields leaves a
+dismissed signal off.
+
 ## At start
 
 Home Assistant sets many entities when it starts. Event signals become active only for a
-change that occurs after Home Assistant has started, and condition signals do not wait.
+change that occurs after Home Assistant has started, and condition signals do not wait for it.
+A condition signal whose trigger is true but does not change becomes active when the start is
+complete.
 
 ## Add, change and remove a signal
 

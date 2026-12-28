@@ -52,6 +52,9 @@ class SignalLightsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._entry = entry
         self.engine = SignalEngine()
         self._template_unsubs: list[Any] = []
+        # The last template result of each signal, and if the first results are read now
+        self._last_truthy: dict[str, bool] = {}
+        self._reading_first_results: bool = False
         self._last_notified_signal: str | None = None
         self._last_notified_signal_names: list[str] = []
         self._signal_errors: dict[str, str] = {}
@@ -78,16 +81,38 @@ class SignalLightsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             )
         self._load_engine_config()
         self._setup_template_listeners()
+        if self._events_armed:
+            self._read_first_results()
+            if self.engine.get_active_signals():
+                await self._flush()
 
     @callback
     def _on_ha_started(self, _event: Any) -> None:
-        """Arm event signals after Home Assistant has started.
+        """Read the first results and arm event signals after the start.
 
-        The template trackers already hold the current results, so only a
-        later change from false to true fires an event signal.
+        The trackers then hold the current results, so only a later change
+        from false to true fires an event signal.
         """
         self._start_unsub = None
         self._events_armed = True
+        self._read_first_results()
+        if self.engine.get_active_signals():
+            self.hass.async_create_task(self._flush())
+
+    @callback
+    def _read_first_results(self) -> None:
+        """Read the result of each tracked template now.
+
+        async_track_template_result reports only a later update. Without this
+        read, a condition that is true already stays off until its entity
+        changes. The caller must flush.
+        """
+        self._reading_first_results = True
+        try:
+            for tracker in self._template_unsubs:
+                tracker.async_refresh()
+        finally:
+            self._reading_first_results = False
 
     def _load_engine_config(self) -> None:
         """Load signals and lights from the store into the engine."""
@@ -152,11 +177,20 @@ class SignalLightsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                         _LOGGER.warning(
                             "Signal '%s' template error: %s", signal_name, result
                         )
+                        self._last_truthy[signal_name] = False
                         if sig.trigger_type == "condition":
                             self.engine.deactivate_signal(signal_name)
                         continue
 
                     is_truthy = _result_is_truthy(result)
+                    was_truthy = self._last_truthy.get(signal_name)
+                    self._last_truthy[signal_name] = is_truthy
+                    if self._reading_first_results and (
+                        sig.trigger_type == "event" or is_truthy == was_truthy
+                    ):
+                        # An event needs a change. A condition with the same
+                        # result stays as it is, so a dismissed one stays off.
+                        continue
 
                     if sig.trigger_type == "condition":
                         if is_truthy:
@@ -173,6 +207,9 @@ class SignalLightsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                                 "Signal '%s' ignored: Home Assistant is starting",
                                 signal_name,
                             )
+
+                if self._reading_first_results:
+                    return  # the caller flushes one time for all signals
 
                 # Consolidate into a single task to avoid triple-scheduling
                 self.hass.async_create_task(self._flush())
@@ -481,9 +518,22 @@ class SignalLightsCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # Cancel cycle timer on reload — it will be restarted by _apply_light_states if needed
         self._cancel_cycle_timer()
         self._cycle_index = 0
+        before = self._triggers()
         self._load_engine_config()
+        after = self._triggers()
+        for name, trigger in before.items():
+            if after.get(name) != trigger:
+                # The signal is gone or has a new trigger, so its old result is not valid
+                self.engine.deactivate_signal(name)
+                self._last_truthy.pop(name, None)
         self._setup_template_listeners()
+        if self._events_armed:
+            self._read_first_results()
         await self._flush()
+
+    def _triggers(self) -> dict[str, tuple[str, str]]:
+        """Return the trigger type and the template of each signal by name."""
+        return {s.name: (s.trigger_type, s.template) for s in self.engine.signals}
 
     async def async_trigger_signal(self, name: str) -> bool:
         """Manually trigger an event signal."""

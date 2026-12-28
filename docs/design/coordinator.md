@@ -6,7 +6,7 @@ implements:
   - custom_components/signal_lights/sensor.py
   - custom_components/signal_lights/binary_sensor.py
 related: [engine, store-services]
-source_hash: 41fca2c845bd
+source_hash: ba48dd693794
 ---
 
 # Coordinator
@@ -43,6 +43,21 @@ turns the signal off. Each callback ends with a flush.
 
 A result is true if it is a true boolean, one of the strings `true`, `on`, `yes` or `1` in any
 case, or a number that is not 0.
+
+### First results
+
+`async_track_template_result` reports only a later update, so `_read_first_results` calls
+`async_refresh` on each tracker. It runs after each reload of the config, at the setup of an
+entry in a running Home Assistant, and when Home Assistant has started. The caller flushes once.
+
+- A condition signal gets the state of its first result.
+- An event signal never becomes active from a first result, because it needs a change.
+- If the result is the same as before the reload, the signal stays as it is. A dismissed
+  signal stays off when the user saves another signal.
+
+A reload turns off each active signal that is gone or has another template or trigger type,
+before it reads the first results. During the start, the read waits for `homeassistant_started`:
+an entity that is not loaded yet reads as 0 and can make a numeric trigger true.
 
 ### Armed events
 
