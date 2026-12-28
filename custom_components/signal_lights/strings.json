@@ -71,7 +71,7 @@
       },
       "trigger_numeric": {
         "title": "Signal: {signal_name} — Numeric threshold",
-        "description": "This signal will activate when the value of a sensor or a number helper is above or below a threshold.\n\n**Examples:** Battery below 20%, temperature above 90°F, humidity below 30%",
+        "description": "The signal is active when the value of a sensor or a number helper is above or below a threshold.\n\n**Examples:** Battery below 20%, or temperature above 90°F",
         "data": {
           "entity_id": "Sensor or number helper",
           "threshold": "Threshold value",
