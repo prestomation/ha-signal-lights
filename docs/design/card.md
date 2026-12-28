@@ -5,7 +5,7 @@ implements:
   - custom_components/signal_lights/frontend/signal-lights-card.js
   - custom_components/signal_lights/frontend/signal-lights-utils.js
 related: [store-services]
-source_hash: ef7099ba37c0
+source_hash: ccbb26b34eab
 ---
 
 # Card

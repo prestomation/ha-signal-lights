@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+- A signal with the "Numeric above/below" trigger can now use a number helper
+  (`input_number`). Before, the entity list showed only sensors.
+
 ### Fixed
 - Removing a light or a signal in the card now asks first, in a dialog that
   names the item. Before, the two-step ✕ button could remove a signal after one

@@ -30,6 +30,12 @@ input_number:
     min: 0
     max: 100
     initial: 80
+  heating_limit:
+    name: Heating limit
+    min: 0
+    max: 100
+    step: 0.1
+    initial: 50
 
 # A dashboard in YAML mode that holds the card (signal-lights-e2e.yaml). The main
 # dashboard stays as onboarding makes it.

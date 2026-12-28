@@ -76,7 +76,7 @@ export function buildTriggerFieldsHtml(mode, config, signal, idPrefix, escFn) {
     case 'numeric_threshold':
       return `
         <div class="form-row">
-          <label>Sensor entity</label>
+          <label>Sensor or number helper</label>
           <div class="entity-picker-container" data-picker-mode="numeric_threshold"></div>
         </div>
         <div class="form-row">
