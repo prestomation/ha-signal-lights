@@ -40,7 +40,8 @@ class Setup:
         self.hass = hass
         self.signals = signals
         store = MagicMock()
-        store.get_lights.return_value = [{"entity_id": "light.desk", "brightness": 255}]
+        self.lights = [{"entity_id": "light.desk", "brightness": 255}]
+        store.get_lights.side_effect = lambda: self.lights
         store.get_signals.side_effect = lambda: self.signals
         store.get_notification_config.return_value = {"enabled": False, "targets": []}
         entry = SimpleNamespace(entry_id="abc", title="Signal Lights", options={})
@@ -166,6 +167,20 @@ def test_save_of_another_signal_keeps_a_dismissed_signal_off(tmp_path):
         await s.set_state(DOOR, "off")
         await s.set_state(DOOR, "on")
         assert s.active == ["Door"]
+
+    run(tmp_path, scenario, [_signal()])
+
+
+def test_change_of_a_light_keeps_a_dismissed_signal_off(tmp_path):
+    async def scenario(s: Setup) -> None:
+        await s.coord.async_dismiss_signal("Door")
+        s.lights = [*s.lights, {"entity_id": "light.shelf", "brightness": 100}]
+        for _ in range(2):  # more than 1 save must not turn it on
+            await s.save(_signal())
+            assert s.active == []
+        # A change that leaves the result true does not turn it on.
+        await s.set_state(DOOR, "on", battery=90)
+        assert s.active == []
 
     run(tmp_path, scenario, [_signal()])
 

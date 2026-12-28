@@ -58,8 +58,8 @@ entry in a running Home Assistant, and when Home Assistant has started. The call
 A reload turns off each active signal that is gone or has another template or trigger type,
 before it reads the first results.
 
-An entity that is not loaded yet counts as 0 and can make a numeric trigger true. The
-coordinator therefore reads the first results only after `homeassistant_started`.
+An entity that is not loaded yet counts as 0 and can make a numeric trigger true. During the
+start, the coordinator reads the first results only after `homeassistant_started`.
 
 ### Armed events
 

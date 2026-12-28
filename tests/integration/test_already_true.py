@@ -55,3 +55,24 @@ def test_options_flow(ha, ws, name):
         assert r.status_code == 200, r.text
     assert r.json()["type"] == "create_entry", r.json()
     assert name in _active(ws)
+
+
+def test_dismissed_signal_stays_off_when_other_data_changes(ws, name):
+    """A save of another signal and a change of a light leave a dismissed signal off."""
+    other = f"{name}_other"
+    light = "light.already_true"
+    _save(ws, "add_signal", name=name, color=[1, 2, 3], trigger_type="condition", **TRIGGER)
+    assert name in _active(ws)
+    _save(ws, "dismiss_signal", name=name)
+    try:
+        _save(ws, "add_signal", name=other, color=[3, 2, 1], trigger_type="event", duration=60, **TRIGGER)
+        assert name not in _active(ws)
+        _save(ws, "update_signal", name=other, color=[4, 5, 6])
+        assert name not in _active(ws)
+        _save(ws, "add_light", entity_id=light, brightness=100)
+        assert name not in _active(ws)
+        _save(ws, "remove_light", entity_id=light)
+        assert name not in _active(ws)
+    finally:
+        ws.call_service("signal_lights", "remove_signal", {"name": other})
+        ws.call_service("signal_lights", "remove_light", {"entity_id": light})
