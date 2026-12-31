@@ -8,7 +8,7 @@ implements:
   - custom_components/signal_lights/diagnostics.py
   - custom_components/signal_lights/manifest.json
 related: [engine, coordinator, store-services, card]
-source_hash: 73c01dad414e
+source_hash: 2303eb8882a9
 ---
 
 # Architecture
