@@ -1,27 +1,34 @@
 # Changelog
 
-## [Unreleased]
+## [1.4.0] - 2026-12-30
 
 ### Added
-- A signal with the "Numeric above/below" trigger can now use a number helper
-  (`input_number`). Before, the entity list showed only sensors.
+- **Number helpers in triggers.** A signal with the "Numeric above/below"
+  trigger can now use a number helper, which is an `input_number` entity. You
+  can select it in the card and in the settings of Signal Lights.
 
 ### Fixed
-- Removing a light or a signal in the card now asks first, in a dialog that
-  names the item. Before, the two-step ✕ button could remove a signal after one
-  tap, or ignore a tap, and a removed signal had to be typed again.
-- A new color, position, light filter or duration of an active signal applies when
-  you save it. Before, the lights kept the old values until the signal turned on
-  again.
-- The form to add a signal keeps the name, the color, the trigger type and the
-  duration when you change the trigger mode. Before, the form cleared them. The
-  form to change a signal keeps the trigger type and the duration.
-- The list of notification targets in the card no longer shows
-  `notify.persistent_notification`. A signal that used this target added 1 new
-  notification to the sidebar for each change.
-- A condition signal whose trigger is already true now turns on at the save and
-  after a restart of Home Assistant. Before, it stayed off until its entity
-  changed.
+- **Signals that are already true.** If the trigger of a condition signal is
+  already true, the signal now turns on when you save it and after a restart of
+  Home Assistant. You can see a light turn on at a save or a restart.
+- **Removed and changed signals.** If you remove, rename or change the trigger
+  of an active signal, the lights now update at once. An event signal that you
+  rename or give a new trigger turns off until its trigger changes to true.
+- **Edits to active signals.** If you change the color, priority, light filter
+  or duration of an active signal, the change now applies when you save. A new
+  duration counts from the time when the signal turned on.
+- **Unexpected event signals.** If the trigger of an event signal is already
+  true, the signal now waits for the next change to true. Before, a new
+  attribute value of its entity could turn it on after a save or a restart.
+- **Confirmation before removal.** If you remove a light or a signal in the
+  card, a dialog now names the item and asks you first. Before, one tap on the ✕
+  button could remove it.
+- **Extra sidebar notifications.** The list of notification targets in the card
+  now omits the persistent notification target, which added a sidebar
+  notification at each change. If you saved that target, clear it in the card.
+- **Values in signal forms.** If you change the trigger mode, the forms now keep
+  the trigger type and the duration. The form to add a signal also keeps the
+  name and the color.
 
 ## [1.3.2] - 2026-11-02
 
