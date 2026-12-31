@@ -10,12 +10,12 @@
 | custom\_components/signal\_lights/const.py          |       11 |        0 |        0 |        0 |    100% |           |
 | custom\_components/signal\_lights/coordinator.py    |      273 |       94 |       92 |       10 |     62% |21-22, 99-\>exit, 153, 157-163, 177-183, 200-\>174, 246-247, 252-262, 275-317, 345-346, 356-375, 382-392, 398-424, 435-453, 508-514, 530-\>532, 540-543, 548-\>550, 554-555, 560, 564, 586-590 |
 | custom\_components/signal\_lights/diagnostics.py    |       18 |        0 |        0 |        0 |    100% |           |
-| custom\_components/signal\_lights/engine.py         |      195 |        7 |       74 |        6 |     95% |29, 40, 65, 72, 81, 90, 237 |
+| custom\_components/signal\_lights/engine.py         |      204 |        7 |       80 |        6 |     95% |29, 40, 65, 72, 81, 90, 244 |
 | custom\_components/signal\_lights/sensor.py         |       55 |       55 |        8 |        0 |      0% |     9-116 |
 | custom\_components/signal\_lights/services.py       |      270 |      232 |      106 |        0 |     10% |32-34, 39-44, 49-54, 193-224, 241-262, 274-288, 297-302, 307-640, 650-655 |
 | custom\_components/signal\_lights/store.py          |      122 |       95 |       36 |        0 |     17% |53-56, 66-77, 81-124, 132, 140, 144-145, 149-156, 160-167, 175, 179-180, 185-193, 197-206, 210-217, 221-231, 235-236, 240-243, 251, 257-258 |
 | custom\_components/signal\_lights/websocket.py      |       53 |       36 |       10 |        0 |     27% |18-19, 39-63, 82-84, 114-159 |
-| **TOTAL**                                           | **1364** |  **813** |  **454** |   **19** | **37%** |           |
+| **TOTAL**                                           | **1373** |  **813** |  **460** |   **19** | **37%** |           |
 
 
 ## Setup coverage badge
