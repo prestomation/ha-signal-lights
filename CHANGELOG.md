@@ -21,9 +21,9 @@
   true, the signal now waits for the next change to true. Before, a new
   attribute value of its entity sometimes turned it on after a save or a
   restart.
-- **Confirmation before removal.** If you remove a light or a signal in the
-  card, a dialog now asks you first. Before, one tap on the ✕ button sometimes
-  removed it.
+- **Confirmation before removal.** A dialog now asks you before the card
+  removes a light or a signal. Before, one tap on the ✕ button was sometimes
+  enough.
 - **Extra sidebar notifications.** The list of notification targets in the card
   now omits the persistent notification target, which added a sidebar
   notification at each change. If you saved that target, clear it in the card.
