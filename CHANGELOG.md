@@ -16,6 +16,9 @@
 - The list of notification targets in the card no longer shows
   `notify.persistent_notification`. A signal that used this target added 1 new
   notification to the sidebar for each change.
+- A condition signal whose trigger is already true now turns on at the save and
+  after a restart of Home Assistant. Before, it stayed off until its entity
+  changed.
 
 ## [1.3.2] - 2026-11-02
 

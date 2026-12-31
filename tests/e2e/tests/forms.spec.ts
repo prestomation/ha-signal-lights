@@ -4,7 +4,7 @@
  */
 import { test, expect } from '@playwright/test';
 import { withWs } from '../ha-ws';
-import { callService, ENTRY_ID, getState, openCard, pickEntity, resetSetup, signalRow, signalLights, snapshot, statusText } from './helpers';
+import { callService, ENTRY_ID, expectLight, getState, openCard, pickEntity, resetSetup, signalRow, signalLights, snapshot, statusText } from './helpers';
 
 test.beforeEach(async () => {
   await callService('input_boolean', 'turn_off', { entity_id: ['input_boolean.front_door', 'input_boolean.package'] });
@@ -53,6 +53,25 @@ test('adds a signal with an entity trigger', async ({ page }) => {
   // Home Assistant tracks the template that the card made, so the signal works.
   await callService('input_boolean', 'turn_on', { entity_id: 'input_boolean.package' });
   await expect.poll(async () => (await snapshot()).active_signal_names).toContain('Guest in the house');
+});
+
+test('a condition signal that is true when it is saved turns on', async ({ page }) => {
+  await callService('input_boolean', 'turn_on', { entity_id: 'input_boolean.package' });
+  // The seed has an event signal for the same helper. Dismiss it, so only the new signal is on.
+  await expect.poll(async () => (await snapshot()).active_signal_names).toEqual(['Package arrived']);
+  await callService('signal_lights', 'dismiss_signal', { name: 'Package arrived' });
+
+  const card = await openCard(page);
+  await expect(statusText(card)).toHaveText('No active signal');
+  await card.locator('#sl-add-signal-btn').click();
+  await card.locator('#sl-sig-trigger-mode').selectOption('entity_on');
+  await card.locator('#sl-sig-name').fill('Guest in the house');
+  await pickEntity(page, card.locator('#sl-sig-entity'), 'Package');
+  await card.locator('#sl-add-signal-submit').click();
+
+  await expect(statusText(card)).toHaveText('Guest in the house');
+  await expectLight('light.bed_light', 'on', [255, 0, 0]);
+  expect((await snapshot()).active_signal_names).toEqual(['Guest in the house']);
 });
 
 test('adds a signal with a numeric trigger and a duration', async ({ page }) => {
