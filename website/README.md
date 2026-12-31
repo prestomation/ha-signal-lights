@@ -50,6 +50,10 @@ npm run typecheck
 the images from `../docs/images` into `static/img/screenshots/` if that folder exists.
 `scripts/sync-docs.mjs` generates the content pages.
 
+To build with the guide images, run `bash ci/capture-docs.sh /tmp/shots` in the repository root
+and set `DOCS_SHOT_DIR=/tmp/shots`. A build with no `DOCS_SHOT_DIR` has no guide images and only
+warns. A build with it fails on a missing image.
+
 ## Deployment
 
 - **`docs-deploy.yml`** is a reusable workflow (`workflow_call`). The `deploy-docs` job in
