@@ -19,10 +19,11 @@
   duration counts from the time when the signal turned on.
 - **Unexpected event signals.** If the trigger of an event signal is already
   true, the signal now waits for the next change to true. Before, a new
-  attribute value of its entity could turn it on after a save or a restart.
+  attribute value of its entity sometimes turned it on after a save or a
+  restart.
 - **Confirmation before removal.** If you remove a light or a signal in the
-  card, a dialog now names the item and asks you first. Before, one tap on the ✕
-  button could remove it.
+  card, a dialog now asks you first. Before, one tap on the ✕ button sometimes
+  removed it.
 - **Extra sidebar notifications.** The list of notification targets in the card
   now omits the persistent notification target, which added a sidebar
   notification at each change. If you saved that target, clear it in the card.
