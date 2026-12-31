@@ -905,3 +905,91 @@ class TestStartupArming:
 
     def test_condition_falsy_does_not_activate(self):
         assert should_activate_from_template("condition", False, False) is False
+
+
+# ---------------------------------------------------------------------------
+# A save while a signal is active
+# ---------------------------------------------------------------------------
+
+
+class TestSaveOfAnActiveSignal:
+    """set_signals gives an active signal its new definition."""
+
+    @staticmethod
+    def _signal(name="Door", **fields):
+        return Signal(
+            **{
+                "name": name,
+                "color": (255, 0, 0),
+                "trigger_type": "condition",
+                "template": "{{ true }}",
+                **fields,
+            }
+        )
+
+    def test_color(self, engine, sample_lights):
+        engine.set_lights(sample_lights)
+        engine.set_signals([self._signal()])
+        engine.activate_signal("Door")
+        engine.set_signals([self._signal(color=(0, 0, 255))])
+        assert engine.get_global_winner().color == (0, 0, 255)
+        assert engine.evaluate()["light.desk_lamp"]["rgb_color"] == (0, 0, 255)
+
+    def test_order(self, engine):
+        engine.set_signals([self._signal("A", sort_order=0), self._signal("B", sort_order=1)])
+        engine.activate_signal("A")
+        engine.activate_signal("B")
+        engine.set_signals([self._signal("B", sort_order=0), self._signal("A", sort_order=1)])
+        assert [a.signal.name for a in engine.get_active_signals()] == ["B", "A"]
+
+    def test_light_filter(self, engine, sample_lights):
+        engine.set_lights(sample_lights)
+        engine.set_signals([self._signal()])
+        engine.activate_signal("Door")
+        engine.set_signals([self._signal(light_filter=["light.bedroom"])])
+        lit = [light for light, state in engine.evaluate().items() if state is not None]
+        assert lit == ["light.bedroom"]
+
+    @pytest.mark.parametrize(
+        ("old", "new", "end"),
+        [(60, 90, 190), (60, 30, 130), (60, 60, 160), (60, 0, None), (0, 60, 160)],
+    )
+    def test_duration_counts_from_the_activation(self, engine, old, new, end):
+        engine.set_signals([self._signal(trigger_type="event", duration=old)])
+        with patch.object(_engine_mod.time, "monotonic", return_value=120):
+            engine.activate_signal("Door", now=100)
+            engine.set_signals([self._signal(trigger_type="event", duration=new)])
+            assert [a.expires_at for a in engine.get_active_signals()] == [end]
+
+    def test_duration_that_is_over_ends_the_event(self, engine):
+        engine.set_signals([self._signal(trigger_type="event", duration=60)])
+        with patch.object(_engine_mod.time, "monotonic", return_value=120):
+            engine.activate_signal("Door", now=100)
+            engine.set_signals([self._signal(trigger_type="event", duration=10)])
+            assert engine.get_active_signals() == []
+
+    def test_a_longer_duration_does_not_bring_back_an_ended_event(self, engine):
+        engine.set_signals([self._signal(trigger_type="event", duration=10)])
+        with patch.object(_engine_mod.time, "monotonic", return_value=120):
+            engine.activate_signal("Door", now=100)
+            engine.set_signals([self._signal(trigger_type="event", duration=60)])
+            assert engine.get_active_signals() == []
+
+    def test_a_condition_has_no_end(self, engine):
+        engine.set_signals([self._signal(duration=60)])
+        engine.activate_signal("Door")
+        engine.set_signals([self._signal(duration=1)])
+        assert engine.get_active_signals()[0].expires_at is None
+
+    def test_a_change_of_the_type_keeps_the_end(self, engine):
+        engine.set_signals([self._signal(trigger_type="event", duration=60)])
+        with patch.object(_engine_mod.time, "monotonic", return_value=120):
+            engine.activate_signal("Door", now=100)
+            engine.set_signals([self._signal(duration=60)])
+            assert engine.get_active_signals()[0].expires_at == 160
+
+    def test_other_signals_do_not_change(self, engine):
+        engine.set_signals([self._signal("A"), self._signal("B", sort_order=1)])
+        engine.activate_signal("A")
+        engine.set_signals([self._signal("A"), self._signal("B", sort_order=1, color=(1, 2, 3))])
+        assert [a.signal.name for a in engine.get_active_signals()] == ["A"]
