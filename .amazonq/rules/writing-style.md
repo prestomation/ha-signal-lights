@@ -88,22 +88,14 @@ The ban on "not X but Y" stays, in all text, with no exception.
   and a short line that states a value. A full sentence is still correct in
   documentation, where the subject names a real thing.
 - Do not tell a story in docs, UI text or the changelog. Do not repeat a point.
-- **Do not write mannered prose.** This rule is strict for `CHANGELOG.md` and all user
-  documentation. Write each fact as a plain statement. Do not use these forms:
-  - A contrast formula such as "not X, but Y" or "X, not Y". Write Y.
-  - A colon that sets up a reveal, such as "The fix is simple: one field."
-  - An aphorism, or a line written to sound neat, such as "The URL is the state."
-  - A dramatic fragment, such as "No setup. No automation."
-  - Quotation marks around a name that you made up.
-  - A stock phrase such as "worth noting", "in short", or "out of the box".
-  - Alliteration, wordplay, or a pun.
+- Do not write mannered prose in `CHANGELOG.md` or user documentation (T-05 to T-10).
 
 ### Vale
 
-- The `STE` style in `styles/STE/` is a copy of the shared Vale style, with project words.
-  It runs next to `ai-tells`. Add a token there when review finds a new banned word. If
-  `STE` and `ai-tells` disagree, `STE` wins. Disable the vale rule for that line with an
-  inline comment.
+- The `STE` style in `styles/STE/` is a local copy of part of the shared Vale style. It
+  runs next to `ai-tells`. Add a token there when review finds a new banned word. If `STE`
+  and `ai-tells` disagree, `STE` wins. Disable the vale rule for that line with an inline
+  comment.
 - Vale reads a whole list as one block, and its regexes cross sentence ends. Do not start
   2 sentences in a row with the same word, or `StackedAnaphora` fires.
 - Do not start a list item with a bold noun phrase and a colon, such as

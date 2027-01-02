@@ -42,7 +42,7 @@ jobs:
         uses: "home-assistant/actions/hassfest@master"
 
   vale:
-    # User-facing prose is linted for AI-tell phrasing and for the ASD-STE100 rules
+    # User-facing prose is linted for AI-tell phrasing and for the STE rules
     # in styles/STE. The run covers only the added lines (`filter_mode: added`), so it
     # gates new prose and does not fail on text that already exists.
     runs-on: ubuntu-latest
