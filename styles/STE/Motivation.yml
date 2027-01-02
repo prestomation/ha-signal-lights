@@ -7,6 +7,6 @@ level: error
 ignorecase: true
 tokens:
   - '\beasy to (?:forget|ignore|miss|lose)\b'
-  - '\bnobody (?:can|wants|sees|checks)\b'
+  - '\bnobody (?:wants|sees|checks)\b'
   - '\bthe point\b'
   - '\bwhich is what it needed\b'

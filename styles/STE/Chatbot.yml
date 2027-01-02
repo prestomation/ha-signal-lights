@@ -1,0 +1,11 @@
+# Rule T-12 in base/base.md. Remove chatbot phrases.
+extends: existence
+message: "Chatbot phrase: '%s'. Remove it."
+level: error
+ignorecase: true
+tokens:
+  - '\bgreat question\b'
+  - '\byou(?:[\x{0027}\x{2019}]re| are) absolutely right\b'
+  - '\bhope this helps\b'
+  - '\bwant me to (?:dig in|elaborate|expand)\b'
+  - '\bas an AI language model\b'

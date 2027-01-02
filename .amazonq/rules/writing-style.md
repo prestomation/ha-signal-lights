@@ -1,17 +1,27 @@
 ---
-title: Writing style (ASD-STE100)
-summary: The Simplified Technical English rules and the glossary for all English text in Signal Lights.
+title: Writing style
+summary: The project text rules and the glossary for all English text in Signal Lights.
 ---
 
-# Writing style (ASD-STE100)
+# Writing style
 
-All English text in this project follows **ASD-STE100 Simplified Technical English**
-(STE): user docs (`README.md`, `CHANGELOG.md`, `docs/`, `website/docs/intro.md`),
-user-facing strings (`strings.json`, `services.yaml`, `translations/en.json`, the
-text in the card, logs and exceptions), code comments, PR text and review replies, and chat replies.
+All English text in this project follows the shared style guides. This file is the project
+layer.
 
-Another language is a translation. It does not follow STE. Keep its placeholders and
-keys the same as the English source.
+```text
+Style: prestomation/style-guides
+```
+
+Read `base/` and `oss/` on `main` at <https://github.com/prestomation/style-guides>.
+
+The text in scope is user docs (`README.md`, `CHANGELOG.md`, `docs/`, `website/docs/intro.md`),
+user-facing strings (`strings.json`, `services.yaml`, `translations/en.json`, the text in the
+card, logs and exceptions), code comments, PR text, review replies and chat replies.
+
+Other locales are translations (D-10). Keep their placeholders and keys the same as the
+English source.
+
+The ban on "not X but Y" stays, in all text, with no exception.
 
 ## The rules
 
@@ -21,12 +31,7 @@ keys the same as the English source.
   for variety. The project names are in the glossary below.
 - Use the shortest common word. Write "start", not "initiate". Write "use", not
   "utilize". Write "show", not "surface" or "expose".
-- Do not use slang, idiom, or metaphor. No "side door", "on the floor", "reach for",
-  "under the hood".
-- Do not use contractions. Write numbers as numerals ("3 lights"), except at the start
-  of a sentence.
-- Use "must" for a requirement. Use "can" for a possibility. Do not use "may",
-  "might", "should", or "could".
+- Write numbers as numerals ("3 lights"), except at the start of a sentence.
 - Use "if" for a condition and "when" for a point in time. Write "make sure that", not
   "ensure".
 - Do not put more than 3 nouns in a row. Write "the list of signals that are active", not
@@ -40,13 +45,6 @@ keys the same as the English source.
 
 ### Sentences
 
-- Keep a sentence to 20 words or fewer in instructions, and to 25 words or fewer in
-  descriptive text.
-- Give one instruction or one idea per sentence.
-- Use the simple present tense for descriptions. Use the imperative for instructions.
-- Do not use a verb form that ends in "-ing" as the main verb. Write "before you
-  start the container", not "before starting the container". As a noun it is
-  acceptable: "the scanning of a shelf".
 - Do not omit articles. Write "open the tab", not "open tab".
 - **A product or platform name takes no article.** Write "on iPhone", not "on an
   iPhone". The same goes for Android, Home Assistant and HACS. The article
@@ -55,16 +53,12 @@ keys the same as the English source.
 - Do not omit "that" after "make sure", "confirm", and "check".
 - Put a condition before its instruction. Write "If the copy has a value, the tab
   shows it", not "The tab shows it if the copy has a value".
-- Do not use parentheses for a second thought. Write it as a separate sentence, or
-  remove it.
-- Do not use em dashes, semicolons in prose, or rhetorical questions.
 
 ### Paragraphs and structure
 
 - Keep a paragraph to 6 sentences or fewer and 1 topic. Start with the topic sentence.
 - Use a numbered list for steps in sequence. Use a bulleted list for items with no
-  sequence. Do not put more than 2 items in a series inside one sentence. Use a
-  list instead.
+  sequence.
 - Put a warning before the step it applies to. Write it as a command.
 - Use a table for data with 2 or more attributes per row. Do not put full
   sentences in a table cell if a short phrase is enough.
@@ -75,7 +69,6 @@ keys the same as the English source.
 - State the fact first. Start a feature section with what the software supports or
   does: "Signal Lights supports a list of signals in priority order."
   Then say what it is useful for. Do not open with a problem statement or a scene from daily life.
-- Write about the software and the configuration, not about people.
 - Do not personify the software. It does not carry, know, want, learn, remember,
   or refuse. It supports, stores, reads, writes, adds, removes, and marks.
 - Do not describe the UI. The user can see it. Do not describe a rail, a dot, a
@@ -85,9 +78,6 @@ keys the same as the English source.
   reason. "The card shows no edit button" is a fact. "Because users do not edit on a
   dashboard" is an invented reason.
 - Do not invent context that the software does not have.
-- Use the active voice when the reader is the actor: "select a signal". The passive
-  voice is acceptable when the actor is obvious or is the software: "the signal is
-  marked active".
 
 ### Tone
 
@@ -97,7 +87,7 @@ keys the same as the English source.
   Write "Value: 40", not "It has a value of 40". This applies to UI text, help text,
   and a short line that states a value. A full sentence is still correct in
   documentation, where the subject names a real thing.
-- Do not tell a story. Do not repeat a point in different words.
+- Do not tell a story in docs, UI text or the changelog. Do not repeat a point.
 - **Do not write mannered prose.** This rule is strict for `CHANGELOG.md` and all user
   documentation. Write each fact as a plain statement. Do not use these forms:
   - A contrast formula such as "not X, but Y" or "X, not Y". Write Y.
@@ -110,12 +100,12 @@ keys the same as the English source.
 
 ### Vale
 
-- The `STE` style in `styles/STE/` enforces these rules next to `ai-tells`. Add a token
-  there when review finds a new banned word. If STE and `ai-tells` disagree, STE wins.
-  Disable the vale rule for that line with an inline comment.
-- Vale reads a whole list as one block, and its regexes cross sentence ends. Keep
-  commas out of list items. Do not start 2 sentences in a row with the same word, or
-  `StackedAnaphora` fires.
+- The `STE` style in `styles/STE/` is a copy of the shared Vale style, with project words.
+  It runs next to `ai-tells`. Add a token there when review finds a new banned word. If
+  `STE` and `ai-tells` disagree, `STE` wins. Disable the vale rule for that line with an
+  inline comment.
+- Vale reads a whole list as one block, and its regexes cross sentence ends. Do not start
+  2 sentences in a row with the same word, or `StackedAnaphora` fires.
 - Do not start a list item with a bold noun phrase and a colon, such as
   "**The dashboard card**: ...". `LabelAndExplain` fires on "The X:" and "A X:".
   A bold UI name with no article, such as "**Two-way sync**: turn this off", is
@@ -169,10 +159,8 @@ name, so it can be a noun or a verb as listed, and it can appear in a heading.
 
 ## Checklist before you commit prose
 
-1. Count the words in each sentence. Split any sentence over the limit.
-2. Replace every "-ing" verb, "may", "should", "ensure", contraction, and glossary synonym.
-3. Remove or split every parenthesis, em dash, and semicolon.
-4. Rewrite every contrast formula, colon reveal, aphorism, and dramatic fragment.
-5. Cut the subject and verb from each sentence that opens with "it", "this", or "there".
-6. Check that every instruction is a command in the active voice.
-7. Run `vale <file>` on a documentation file.
+1. Replace each `should` that states a requirement, each `ensure` and each glossary synonym.
+2. Rewrite every contrast formula, colon reveal, aphorism, and dramatic fragment.
+3. In UI text and short value lines, cut the empty subject and verb, such as "there are".
+4. Check that every instruction is a command in the active voice.
+5. Run `vale <file>` on a documentation file.
