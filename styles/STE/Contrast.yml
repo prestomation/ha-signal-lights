@@ -1,0 +1,13 @@
+# Rule T-04 in base/base.md. No contrast formula. These are the clear forms only.
+extends: existence
+message: "Contrast formula: '%s'. State Y. If X is a fact the reader needs, state it alone."
+level: error
+ignorecase: true
+nonword: true
+tokens:
+  - '\bnot (?:just|only|merely|simply) [^.!?;]{1,60}?[,;] (?:but|it[\x{0027}\x{2019}]s)\b'
+  - '\bnot (?:just|only|merely|simply) [^.!?;,]{1,60}? but\b'
+  - ', not (?:a|an|the) [\w-]+(?: [\w-]+){0,3}[.!?]'
+  - '\bnot (?:a|an) [^.,!?;]{1,30}, but (?:a|an|the|rather)\b'
+  - '\bless [\w-]+, more [\w-]+'
+  - '\b(?:it|this)(?:[\x{0027}\x{2019}]s not| is not| isn[\x{0027}\x{2019}]t) [^.!?]{1,50}[.;,] it(?:[\x{0027}\x{2019}]s| is)\b'

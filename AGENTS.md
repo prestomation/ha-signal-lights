@@ -15,7 +15,7 @@ with colors and priorities, and the engine pushes the winning color to lights.
 
 | Topic | File |
 |---|---|
-| Writing style (ASD-STE100) and glossary | [writing-style.md](.amazonq/rules/writing-style.md) |
+| Writing style and glossary | [writing-style.md](.amazonq/rules/writing-style.md) |
 | Dev docs, design docs, `ci/docs.py` | [dev-docs.md](.amazonq/rules/dev-docs.md) |
 | How each subsystem works | [docs/design/](docs/design/architecture.md) |
 | The docs site | [website/README.md](website/README.md) |
@@ -46,7 +46,7 @@ docs/
 
 website/                              # Docusaurus docs site (see website/README.md)
 ci/docs.py                            # Docs CLI and the docs-audit gate
-.vale.ini, styles/                    # Prose lint rules (ASD-STE100 and AI tells)
+.vale.ini, styles/                    # Prose lint rules (STE and AI tells)
 
 scripts/
 ├── check_ha_log.py                   # Log gate for the HA container log (stdlib only)
@@ -80,9 +80,10 @@ tests/
 
 ### Writing
 
-- **All English text follows ASD-STE100.** This includes docs, strings, comments, PR text and
-  chat replies. Read [writing-style.md](.amazonq/rules/writing-style.md) before you write
-  prose. The `vale` job in `lint.yml` checks the lines that a PR adds.
+- **All English text follows the shared style guides.** `Style: prestomation/style-guides`.
+  This includes docs, strings, comments, PR text and chat replies. Read
+  [writing-style.md](.amazonq/rules/writing-style.md) before you write prose. The `vale` job
+  in `lint.yml` checks the lines that a PR adds.
 
 ### Docs
 
